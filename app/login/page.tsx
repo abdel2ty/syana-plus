@@ -5,7 +5,8 @@ import { Logo } from '@/components/ui';
 import { db, run, values } from '@/lib/db';
 export default function Login() {
   const [busy, setBusy] = useState(false);
-  return <div className="auth"><div className="auth-card"><Logo/><h1>دخول الإدارة</h1>
+  return <div className="auth"><aside className="auth-brand" aria-hidden="true"><img src="/logo-white.png" alt=""/><p>إدارة الأجهزة والطابور والحسابات في مكان واحد.</p></aside>
+    <div className="auth-card"><Logo/><h1>دخول الإدارة</h1>
     <form onSubmit={async e => { const v = values(e); setBusy(true);
       if (await run(db.auth.signInWithPassword(v))) location.href = '/admin'; else setBusy(false); }}>
       <label>البريد الإلكتروني<input name="email" type="email" dir="ltr" inputMode="email" autoComplete="username" required/></label>

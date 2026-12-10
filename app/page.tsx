@@ -88,13 +88,13 @@ export default function Home() {
 
     {tab==='home' && <div className="page">
       <div className="colA">
-        <label className="card devcard" data-rv><span>نوع جهازك <small>(اختياري، بيتكتب في رسالة الواتساب)</small></span>
+        <label className="card devcard c-dev" data-rv><span>نوع جهازك <small>(اختياري، بيتكتب في رسالة الواتساب)</small></span>
           <input value={device} onChange={e => saveDevice(e.target.value)} placeholder="مثال: آيفون 13 أو سامسونج A54" maxLength={40} autoComplete="off" dir={dirOf(device)} enterKeyHint="done"/></label>
-        <div className="o1" data-rv><Mat onPick={setPart} active={part} title="اختر الجزء المتعطل">
+        <div className="o1 c-mat" data-rv><Mat onPick={setPart} active={part} title="اختر الجزء المتعطل">
           {part && <a className="pick" data-snd href={ask('عندي مشكلة في '+part+' '+(device.trim() ? dev : 'في جهازي'))} target="_blank" rel="noreferrer">استفسار عن {part}</a>}</Mat></div>
-        <div className="card o3" data-rv><h2>نوع العطل</h2><p className="sub">اضغط على العطل وشوف إيه اللي بيحصل جوّه جهازك.</p><div className="tiles">
+        <div className="card o3 c-tiles" data-rv><h2>نوع العطل</h2><p className="sub">اضغط على العطل وشوف إيه اللي بيحصل جوّه جهازك.</p><div className="tiles">
           {FAULTS.map(([n,d,slug]) => <Link key={n} data-snd href={'/fault/'+slug}><span><Icon d={d}/></span>{n}</Link>)}</div></div>
-        <div className="o3"><Anatomy ask={ask} dev={dev}/></div>
+        <div className="o3 c-anat"><Anatomy ask={ask} dev={dev}/></div>
       </div>
       <div className="colB">
         <div className="o2">{track}<Tip/></div>

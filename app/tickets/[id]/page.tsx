@@ -52,12 +52,13 @@ export default function Ticket() {
   return <><div className="receipt"><h1>إيصال استلام <bdi dir="ltr">{t.ref}</bdi></h1>
       {[['التاريخ',when(t.received_at)],['العميل',t.customers.full_name+' - '+t.customers.phone],['الجهاز',t.brand+' '+t.model],['IMEI',t.imei],['الشكوى',t.complaint],['الحالة عند الاستلام',t.condition_in],['الملحقات',t.accessories],['السعر',q ? money(q.amount) : 'بعد الفحص'],['المدفوع',money(paid)]].map(([k,v])=><p key={k}><b>{k}: </b>{v||'-'}</p>)}<p>توقيع العميل: ........................</p></div>
 
-    <div className="tk">
+    <div className="tk cq">
       <Link href="/tickets" className="back">← كل الأجهزة</Link>
       <div className="tk-head"><div><h1><bdi>{t.brand} {t.model}</bdi></h1><p><bdi dir="ltr">{t.ref}</bdi> · <bdi>{t.customers.full_name}</bdi> · <a href={'tel:'+t.customers.phone}><bdi dir="ltr">{t.customers.phone}</bdi></a></p><p className="cmp">{t.complaint}</p></div>
         <span className="chip" style={{ borderColor: g?.color }}><i style={{ background: g?.color }}/>{AR[s]}</span></div>
       <Steps status={s}/>
 
+      <div className="tk-cols"><div className="tk-main">
       <section className="next"><small>الخطوة الجاية</small><h2>{title}</h2>{hint && <p>{hint}</p>}{body}
         {CANCELABLE.includes(s) && <button className="link danger" onClick={()=> sure ? go('cancelled')() : setSure(true)}>{sure ? 'متأكد؟ اضغط تاني للإلغاء' : 'إلغاء الجهاز'}</button>}</section>
 
@@ -65,6 +66,7 @@ export default function Ticket() {
         <button onClick={()=>open(wa(t.customers.phone, `أهلاً ${iso(t.customers.full_name)}، جهازك ${iso(t.brand+' '+t.model)} (${iso(t.ref)}) حالته: ${AR[s]}\n${link}`))}>إرسال الحالة واتساب</button>
         <button className="ghost" onClick={()=>navigator.clipboard?.writeText(link).then(()=>run(Promise.resolve({data:true})))}>نسخ رابط المتابعة</button>
         <button className="ghost" onClick={()=>print()}>طباعة الإيصال</button></div>
+      </div><div className="tk-side">
 
       {!inv && ['queued','in_progress','testing','awaiting_parts'].includes(s) && <details className="fold" open={s==='in_progress'}><summary>صرف قطعة غيار</summary>
         <form className="inline" onSubmit={async e=>{const f=e.currentTarget, v=values(e); partKey.current ||= crypto.randomUUID();
@@ -85,5 +87,6 @@ export default function Ticket() {
       <details className="fold"><summary>السجل وتغيير الحالة يدويًا</summary>
         {[...t.status_history].sort((a:any,b:any)=>a.id-b.id).map((h:any)=><div key={h.id} className="logrow"><span>{AR[h.to_status]}</span><small>{when(h.changed_at)}</small></div>)}
         <div className="btns">{next?.filter((x:any)=>x.f===s).map((x:any) => <button key={x.t} className="ghost" disabled={busy} onClick={go(x.t)}>{AR[x.t]}</button>)}</div></details>
+      </div></div>
     </div></>;
 }

@@ -47,11 +47,11 @@ function ProfitSplit() {
 export default function Settings() {
   const [s, reload] = useData(() => db.from('shop_settings').select('*').single());
   if (!s) return <Loader/>;
-  return <><h1>الإعدادات</h1>
+  return <div className="set-page cq"><h1>الإعدادات</h1><div className="set-grid">
     <ProfitSplit/>
     <section><h3>بيانات التواصل</h3><form className="fields" onSubmit={async e => { const v = values(e);
       if (await run(db.from('shop_settings').update({ contact_name: v.name.trim(), whatsapp: v.phone.replace(/[\s-]/g, '') }).eq('id', true).select().single())) reload(); }}>
       <label>الاسم<input name="name" defaultValue={s.contact_name} required/></label>
       <label>رقم الواتساب<input name="phone" type="tel" dir="ltr" defaultValue={s.whatsapp} required/></label>
-      <button>حفظ</button></form></section></>;
+      <button>حفظ</button></form></section></div></div>;
 }

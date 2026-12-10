@@ -8,6 +8,7 @@ import { sound } from '@/lib/fx';
 import Contact from './Contact';
 import { Loader } from './ui';
 const tabs = [['/admin','اللوحة',LuLayoutDashboard],['/tickets','الأجهزة',LuWrench],['/tickets/new','استلام',LuClipboardPlus],['/parts','المخزن',LuPackage]] as const;
+const side = [['/admin','اللوحة',LuLayoutDashboard],['/tickets','الأجهزة',LuWrench],['/parts','المخزن',LuPackage],['/customers','العملاء',LuUsers],['/reports','التقارير',LuChartColumn],['/settings','الإعدادات',LuSlidersHorizontal]] as const;
 const more = [['/customers','العملاء',LuUsers],['/reports','التقارير',LuChartColumn],['/settings','الإعدادات',LuSlidersHorizontal]] as const;
 export default function Shell({children}:{children:React.ReactNode}) {
   const path = usePathname(), router = useRouter();
@@ -28,7 +29,17 @@ export default function Shell({children}:{children:React.ReactNode}) {
   const MuteIcon = mute ? LuVolumeX : LuVolume2;
   const isOn = (h:string) => h==='/tickets' ? path==='/tickets' || (path.startsWith('/tickets/') && path!=='/tickets/new') : path===h;
   const moreOn = more.some(([h]) => path===h);
+  const act = (h:string) => h==='/admin' ? path===h : isOn(h);
   return <div className="app appshell">
+    <aside className="side" aria-label="القائمة الرئيسية">
+      <Link href="/admin" className="side-logo"><img className="logo" src="/logo.png" alt="صيانة بلس"/></Link>
+      <Link href="/tickets/new" className="side-cta"><LuClipboardPlus aria-hidden="true"/>استلام جهاز جديد</Link>
+      <div className="side-nav" role="navigation">{side.map(([h,t,Ic]) => <Link key={h} href={h} className={act(h)?'on':''} aria-current={act(h)?'page':undefined}><Ic aria-hidden="true"/>{t}</Link>)}</div>
+      <div className="side-foot">
+        <Link href="/"><LuHouse aria-hidden="true"/>صفحة العملاء</Link>
+        <button onClick={() => { mute ? localStorage.removeItem('mute') : localStorage.setItem('mute','1'); setMute(!mute); }}>{mute ? <LuVolumeX aria-hidden="true"/> : <LuVolume2 aria-hidden="true"/>}{mute?'تشغيل الصوت':'كتم الصوت'}</button>
+        <button onClick={async()=>{await db.auth.signOut(); location.href='/login';}}><LuLogOut aria-hidden="true"/>خروج</button></div>
+    </aside>
     <main key={path}>{children}</main>
     <div className="tabbar" role="navigation">
       {tabs.map(([h,t,Ic]) => <Link key={h} href={h} className={'tab'+(isOn(h)?' on':'')+(h==='/tickets/new'?' cta':'')}><Ic aria-hidden="true"/>{t}</Link>)}

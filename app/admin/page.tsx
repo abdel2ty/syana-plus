@@ -55,12 +55,14 @@ export default function Dashboard() {
 
     <div className="todo">{todo.map(([h, n, l, hot]) => <Link key={l} href={h} className={hot ? 'hot' : ''}><b>{n}</b><span>{l}</span></Link>)}</div>
 
-    <section className="panel"><h3>الأجهزة المفتوحة ({open.length})</h3>{!open.length && <p>لا توجد أجهزة مفتوحة.</p>}
+    <div className="dash-grid">
+    <section className="panel open-panel"><h3>الأجهزة المفتوحة ({open.length})</h3>{!open.length && <p>لا توجد أجهزة مفتوحة.</p>}
       <div className="open-list">{open.map((x: any) => { const g = groupOf(x.status), isLate = x.expected_at && Date.parse(x.expected_at) < Date.now(), age = Math.floor((Date.now() - Date.parse(x.received_at)) / 864e5);
         return <Link className="oitem" key={x.id} href={'/tickets/' + x.id}><span className="num" style={{ background: g?.color + '33' }}>{Number(x.ref.slice(3))}</span>
           <span><b><bdi>{x.brand} {x.model}</bdi></b><small>{isLate ? 'متأخر عن الموعد' : NEXT[x.status]}</small></span>
           <span className="st"><span className="chip" style={{ borderColor: g?.color }}><i style={{ background: g?.color }}/>{AR[x.status]}</span><small>منذ {age} يوم</small></span></Link>; })}</div></section>
 
+    <div className="acct cq">
     <div className="dash-sub"><h2>الحسابات</h2><div className="seg" role="group" aria-label="الفترة">{RANGES.map(([k, n]) => <button key={k} type="button" aria-pressed={range === k} onClick={() => setRange(k)}>{n}</button>)}</div></div>
     <div className="kpis">
       <div className="kpi"><small>الإيراد</small><b>{money(rev)}</b><Delta pct={prev ? delta(rev, total(before, 'revenue')) : null}/></div>
@@ -77,6 +79,8 @@ export default function Dashboard() {
       <section className="panel"><h3>الربح حسب الشركة</h3><HBars rows={brandRows} color="#0668a3" format={compact}/></section>
       <section className="panel"><h3>أكثر الأيام استلامًا</h3><TrendChart data={by_day} series={[{ name: 'أجهزة', color: '#3d9bd6', fmt: (n: number) => String(n) }]} height={190} gap={40}/></section>
       {low.length > 0 && <section className="panel"><h3>نواقص المخزن</h3>{low.map((x: any) => <p key={x.id} className="low"><LuTriangleAlert aria-hidden="true"/><bdi>{x.name}</bdi>: المتاح <bdi>{x.qty}</bdi></p>)}</section>}
+    </div>
+    </div>
     </div>
   </div>;
 }
