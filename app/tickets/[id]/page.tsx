@@ -32,21 +32,26 @@ export default function Ticket() {
 
   // The one thing to do now, per status.
   let title = NEXT[s], hint = '', body: React.ReactNode = null;
-  if (s==='received') { hint = 'الجهاز لسه متفحصش.'; body = B('ابدأ الفحص', go('diagnosing')); }
-  else if (s==='diagnosing') { hint = 'بعد الفحص، اكتب السعر وهيتبعت للعميل للموافقة.'; body = quote('حفظ السعر وإرساله للموافقة','awaiting_approval'); }
+  const price = quote('ابعت السعر للموافقة','awaiting_approval');
+  const done = async (cash:boolean) => { if (!inv && !(await act(db.rpc('finalize_invoice',{p_ticket:id})))) return;
+    if (cash && left! > 0) { payKey.current ||= crypto.randomUUID(); if (!(await act(db.rpc('record_payment',{p_ticket:id,p_amount:left,p_method:'cash',p_key:payKey.current})))) return; payKey.current = null; }
+    await go('delivered')(); };
+  if (s==='received' || s==='diagnosing') { title = 'افحص واكتب السعر'; body = <form className="inline" onSubmit={async e=>{ const v=values(e);
+      if (s==='received' && !(await act(db.rpc('change_status',{p_ticket:id,p_to:'diagnosing'})))) return;
+      if (await act(db.from('quotations').insert({ticket_id:id,version:(q?.version||0)+1,amount:v.amount}))) await go('awaiting_approval')(); }}>
+      <input name="amount" type="number" min="0" step="0.01" inputMode="decimal" placeholder="السعر للعميل" required/><button disabled={busy}>حفظ السعر</button></form>; }
   else if (s==='awaiting_approval') {
-    if (q?.status==='pending') { hint = `السعر المعروض ${money(q.amount)}. اسأل العميل أو ابعتله الرابط.`; body = <div className="btns">
-      {B('العميل وافق', ()=>act(db.rpc('decide_quote',{p_quote:q.id,p_approve:true})))}{B('العميل رفض', ()=>act(db.rpc('decide_quote',{p_quote:q.id,p_approve:false})),'ghost')}
-      <button className="ghost" onClick={()=>open(wa(t.customers.phone, `أهلاً ${iso(t.customers.full_name)}، سعر إصلاح ${iso(t.brand+' '+t.model)} هو ${money(q.amount)}. للموافقة أو الرفض:\n${link}`))}>ابعت السعر واتساب</button></div>; }
-    else { hint = 'السعر اترفض أو مفيش سعر. اكتب سعر جديد أو الغِ الجهاز.'; body = quote('إضافة سعر جديد'); } }
-  else if (s==='queued') { hint = 'السعر متوافق عليه. جاهز تبدأ.'; body = <div className="btns">{B('ابدأ الإصلاح', go('in_progress'))}{B('مستني قطعة غيار', go('awaiting_parts'),'ghost')}</div>; }
-  else if (s==='awaiting_parts') { hint = 'أول ما القطعة توصل كمّل.'; body = B('القطعة وصلت، ابدأ الإصلاح', go('queued','in_progress')); }
-  else if (s==='in_progress') { hint = 'اصرف القطع المستخدمة من «القطع» تحت، وبعدين خلّص.'; body = <div className="btns">{B('خلّصت الإصلاح، ابدأ الاختبار', go('testing'))}{B('محتاج قطعة', go('awaiting_parts'),'ghost')}</div>; }
-  else if (s==='testing') { hint = 'اختبر الجهاز كويس قبل التسليم.'; body = <div className="btns">{B('الاختبار تمام، الجهاز جاهز', go('ready'))}{B('رجوع للإصلاح', go('in_progress'),'ghost')}</div>; }
-  else if (s==='ready') {
-    if (!inv) { hint = 'اصدر الفاتورة عشان تتحسب الأرباح ويتسجل الدفع.'; body = B('إصدار الفاتورة', ()=>act(db.rpc('finalize_invoice',{p_ticket:id}))); }
-    else if (left! > 0) { hint = `المطلوب ${money(inv.revenue)}، مدفوع ${money(paid)}.`; body = <div className="btns">{B(`استلمت ${money(left)}`, ()=>pay(left!))}{B(`سلّم والمتبقي ${money(left)} عليه`, go('delivered'),'ghost')}</div>; }
-    else { hint = 'الفلوس اتسلمت بالكامل.'; body = B('تسليم الجهاز للعميل', go('delivered')); } }
+    if (q?.status==='approved') { title = 'العميل وافق'; body = B('ابدأ الإصلاح', go('queued','in_progress')); }
+    else if (q?.status==='pending') { title = 'مستني رد العميل'; hint = `السعر ${money(q.amount)}`; body = <div className="btns">
+      <button onClick={()=>open(wa(t.customers.phone, `أهلاً ${iso(t.customers.full_name)}، سعر إصلاح ${iso(t.brand+' '+t.model)} هو ${money(q.amount)}. للموافقة أو الرفض:\n${link}`))}>ابعت واتساب</button>
+      {B('وافق، ابدأ الإصلاح', async()=>{ if (await act(db.rpc('decide_quote',{p_quote:q.id,p_approve:true}))) await go('queued','in_progress')(); },'ghost')}
+      {B('رفض', ()=>act(db.rpc('decide_quote',{p_quote:q.id,p_approve:false})),'ghost')}</div>; }
+    else { title = 'العميل رفض'; hint = 'اكتب سعر جديد أو الغِ الجهاز.'; body = price; } }
+  else if (s==='queued' || s==='awaiting_parts') { title = 'ابدأ الإصلاح'; body = B('ابدأ', s==='queued' ? go('in_progress') : go('queued','in_progress')); }
+  else if (s==='in_progress' || s==='testing') { title = 'صلّح وجرّب الجهاز'; hint = 'لو استخدمت قطعة غيار سجلها الأول.';
+    body = B('الجهاز جاهز', s==='testing' ? go('ready') : go('testing','ready')); }
+  else if (s==='ready') { title = 'سلّم الجهاز'; hint = left! > 0 ? `المطلوب ${money(left)}` : 'مدفوع بالكامل';
+    body = <div className="btns">{B(left! > 0 ? 'استلمت الفلوس وسلّمت' : 'سلّمت الجهاز', ()=>done(true))}{left! > 0 && B('سلّمت والفلوس عليه', ()=>done(false),'ghost')}</div>; }
   else { hint = s==='delivered' ? 'الجهاز اتسلم للعميل.' : 'الجهاز ملغي.'; }
 
   return <><div className="receipt"><h1>إيصال استلام <bdi dir="ltr">{t.ref}</bdi></h1>

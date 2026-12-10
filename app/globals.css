@@ -650,3 +650,22 @@ dl{flex-wrap:wrap}dl div{min-width:min(100%,130px)}
 }
 
 @media print{.side{display:none!important}.app.appshell{display:block}}
+
+/* ===== new look ===== */
+:root{--bg:#f5f7fb;--line:#e8ecf3;--shadow:0 6px 24px rgba(16,50,80,.08)}
+body,button,input,select{font-family:Cairo,system-ui,sans-serif}
+.panel,.kpi,.grp,.fold,.next,.oitem,.todo a,.trk-main,.trk-log{background:#fff;border:0;border-radius:20px;box-shadow:var(--shadow)}
+.fold,.trk-log{padding:16px}.grp{padding:20px}
+.app button:not(.tab,.link),.trk button,.btn{border-radius:999px;min-height:50px;font-weight:600}
+.app button.ghost,.trk button.ghost{background:#fff;color:var(--accent);border:1.5px solid var(--accent)}
+input,select{border-radius:14px!important;min-height:50px}
+.dash-head,.hero,.next{background:linear-gradient(135deg,var(--deep),var(--mat));color:#fff;border-radius:24px;padding:20px;box-shadow:var(--shadow)}
+.dash-head h1,.hero h1,.next h2,.next p,.next small,.next .link,.next .link:hover{color:#fff;margin-block:4px}
+.dash-head .btn,.app .next button:not(.link){background:#fff;color:var(--deep)}
+.app .next button.ghost{background:transparent;color:#fff;border-color:#fff}
+.next input{background:#fff;color:var(--ink)}
+.todo a,.kpi{padding:16px}.todo b,.kpi b{font-size:26px;font-weight:800;color:var(--deep)}
+.steps{gap:6px;overflow:visible}.steps li{min-width:0;border-top:6px solid var(--line);border-radius:6px;text-align:center;font-size:13px}
+.steps .done,.steps .now{border-color:var(--mat)}.steps .now{font-weight:800;color:var(--deep)}
+.tabbar{border:0;border-radius:24px 24px 0 0;box-shadow:0 -6px 24px rgba(16,50,80,.1)}
+.tabbar .tab.cta svg{border-radius:50%}.intake-go{justify-self:stretch}

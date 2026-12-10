@@ -8,9 +8,9 @@ export const Logo = () => <img className="brand logo" src="/logo.png" alt="صي�
 export function Count({to}:{to:number}) {
   return <>{money(to)}</>;
 }
-const flow = ['received','diagnosing','awaiting_approval','queued','in_progress','testing','ready','delivered'];
+const STAGE: Record<string,number> = {received:0,diagnosing:0,awaiting_approval:1,queued:2,awaiting_parts:2,in_progress:2,testing:2,ready:3,delivered:4};
 export function Steps({status}:{status:string}) {
-  const at = flow.indexOf(status === 'awaiting_parts' ? 'queued' : status);
-  if (at < 0) return null;
-  return <ol className="steps">{flow.map((s,i) => <li key={s} className={i<at?'done':i===at?'now':''}>{AR[s]}</li>)}</ol>;
+  const at = STAGE[status];
+  if (at === undefined) return null;
+  return <ol className="steps">{['استلمناه','السعر','الإصلاح','جاهز'].map((s,i) => <li key={s} className={i<at?'done':i===at?'now':''}>{s}</li>)}</ol>;
 }
