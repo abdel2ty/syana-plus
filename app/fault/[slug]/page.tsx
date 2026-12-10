@@ -1,0 +1,30 @@
+'use client';
+import Link from 'next/link';
+import { useParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { LuHouse } from 'react-icons/lu';
+import FaultArt from '@/components/phone/scenes';
+import { FAULTS } from '@/lib/faults';
+import { useShop } from '@/lib/shop';
+import { wa } from '@/lib/db';
+export default function FaultPage() {
+  const { slug } = useParams<{ slug: string }>();
+  const f = FAULTS.find(x => x.slug === slug);
+  const shop: any = useShop();
+  const [dev, setDev] = useState('');
+  useEffect(() => { try { setDev(localStorage.getItem('myDevice') || ''); } catch {} }, []);
+  if (!f) return <section className="fault"><Link className="home-btn" href="/"><LuHouse aria-hidden="true" />الرجوع للرئيسية</Link><h1>العطل ده مش موجود</h1></section>;
+  const href = wa(shop?.whatsapp || '', 'عندي مشكلة في ' + f.title + (dev ? ' ' + dev : ''));
+  return <section className="fault">
+    <h1>{f.title}</h1><p className="lead">{f.lead}</p>
+    <FaultArt kind={f.scene} />
+    <ol className="legend">{f.legend.map((t, i) => <li key={t}><b>{i + 1}</b>{t}</li>)}</ol>
+    <div className="card"><h2>إيه اللي حصل؟</h2><p>{f.happened}</p></div>
+    <div className="card"><h2>الأعراض</h2><ul className="sym">{f.symptoms.map(t => <li key={t}>{t}</li>)}</ul></div>
+    <div className="card"><h2>هنعمل إيه في الورشة؟</h2><ol className="wlist">{f.steps.map(t => <li key={t}>{t}</li>)}</ol></div>
+    <div className="card tipbox"><h2>نصيحة</h2><p>{f.tip}</p></div>
+    <a className="wa-cta" data-snd href={href} target="_blank" rel="noreferrer">استفسر عن {f.title} على واتساب</a>
+    <Link className="home-btn" href="/"><LuHouse aria-hidden="true" />الرجوع للرئيسية</Link>
+    <div className="more">{FAULTS.filter(x => x.slug !== f.slug).map(x => <Link key={x.slug} href={'/fault/' + x.slug}>{x.title}</Link>)}</div>
+  </section>;
+}
