@@ -729,3 +729,13 @@ button:active,.btn:active,.pick:active,.wa-cta:active,.tiles a:active{transform:
 .appshell .quick-chips button{margin:0;min-height:36px;padding:0 12px;background:#fff;color:var(--accent);border:1px solid var(--line);font-size:13px}
 .appshell .intake-go{width:100%;margin:0}
 .ql section{background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:0}
+/* dashboard spacing */
+.appshell .open-panel{padding:16px}.appshell .open-panel h3{margin:0 0 4px}
+.appshell .open-list{display:block;padding:0}
+.appshell .open-list .oitem{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:12px;margin:0;padding:14px 0;border:0;border-radius:0;background:none}
+.appshell .open-list .oitem+.oitem{border-top:1px solid var(--line)}
+.appshell .oitem .num{display:grid;place-items:center;width:44px;height:44px;margin:0;border-radius:10px}
+.appshell .oitem>span:not(.num){display:grid;gap:4px;margin:0}
+.appshell .oitem .st{justify-items:end}.appshell .oitem small{margin:0}
+.appshell .kpi b{display:block;font-size:clamp(17px,5vw,24px);white-space:nowrap}
+.appshell .dash-head{background:none;border:0;padding:0}

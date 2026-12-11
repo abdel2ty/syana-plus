@@ -60,7 +60,7 @@ export default function Dashboard() {
       <div className="open-list">{open.map((x: any) => { const g = groupOf(x.status), isLate = x.expected_at && Date.parse(x.expected_at) < Date.now(), age = Math.floor((Date.now() - Date.parse(x.received_at)) / 864e5);
         return <Link className="oitem" key={x.id} href={'/tickets/' + x.id}><span className="num" style={{ background: g?.color + '33' }}>{num(x)}</span>
           <span><b><bdi>{x.brand} {x.model}</bdi></b><small>{isLate ? 'متأخر عن الموعد' : NEXT[x.status]}</small></span>
-          <span className="st"><span className="chip" style={{ borderColor: g?.color }}><i style={{ background: g?.color }}/>{AR[x.status]}</span><small>منذ {age} يوم</small></span></Link>; })}</div></section>
+          <span className="st"><span className="chip" style={{ borderColor: g?.color }}><i style={{ background: g?.color }}/>{AR[x.status]}</span><small>{age ? `منذ ${age} يوم` : 'النهارده'}</small></span></Link>; })}</div></section>
 
     <div className="acct cq">
     <div className="dash-sub"><h2>الحسابات</h2><div className="seg" role="group" aria-label="الفترة">{RANGES.map(([k, n]) => <button key={k} type="button" aria-pressed={range === k} onClick={() => setRange(k)}>{n}</button>)}</div></div>
