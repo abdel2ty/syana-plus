@@ -1,6 +1,12 @@
 'use client';
 import { db, run, values } from '@/lib/db';
-const MAIN = [['full_name','اسم العميل'],['phone','رقم الموبايل'],['device','الجهاز (مثال: Samsung A52)'],['complaint','المشكلة']];
+const MAIN = [['phone','رقم الموبايل'],['full_name','اسم العميل'],['device','الجهاز (مثال: Samsung A52)'],['complaint','المشكلة']];
+const QUICK: Record<string,string[]> = { device: ['Samsung','iPhone','Oppo','Xiaomi','Realme'], complaint: ['الشاشة مكسورة','البطارية','مش بيشحن','مش بيفتح'] };
+const digits = (v:string) => v.replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[\s-]/g,'');
+// Returning customer: typing the phone fills the name.
+const fill = async (e:any) => { const i = e.target, form = i.form; i.value = digits(i.value);
+  const { data } = await db.from('customers').select('full_name').eq('phone', i.value).maybeSingle();
+  const name = form.elements.namedItem('full_name'); if (data && !name.value) name.value = data.full_name; };
 const EXTRA = [['imei','IMEI'],['condition_in','حالة الجهاز'],['accessories','الملحقات']];
 export default function New() {
   return <div className="cq"><h1>استلام جهاز</h1><form className="intake" onSubmit={async e => {
@@ -14,7 +20,8 @@ export default function New() {
     const t = await run(db.from('repair_tickets').insert({...ticket, customer_id:c.id}).select('id').single());
     if (t) location.href = '/tickets/'+t.id;
   }}>
-    <div className="grp">{MAIN.map(([n,l]) => <label key={n}>{l}<input name={n} required inputMode={n==='phone'?'tel':undefined} autoComplete="off"/></label>)}</div>
+    <div className="grp">{MAIN.map(([n,l]) => <div className="fld" key={n}><label>{l}<input name={n} required inputMode={n==='phone'?'tel':undefined} autoComplete="off" onBlur={n==='phone' ? fill : undefined}/></label>
+      {QUICK[n] && <div className="quick-chips">{QUICK[n].map(v => <button type="button" key={v} onClick={e => { const i = e.currentTarget.form!.elements.namedItem(n) as HTMLInputElement; i.value = n==='device' ? v + ' ' : v; i.focus(); }}>{v}</button>)}</div>}</div>)}</div>
     <details className="fold"><summary>تفاصيل إضافية (اختياري)</summary>{EXTRA.map(([n,l]) => <label key={n}>{l}<input name={n} autoComplete="off"/></label>)}</details>
     <button className="intake-go">استلام الجهاز</button></form></div>;
 }

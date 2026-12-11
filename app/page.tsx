@@ -11,6 +11,7 @@ import { useShop } from '@/lib/shop';
 import { GROUPS, groupOf } from '@/lib/stages';
 import Mat from '@/components/Mat';
 import Anatomy, { Tip } from '@/components/Anatomy';
+import Queue from '@/components/Queue';
 import Intro from '@/components/Intro';
 
 const STAGES = [['received','diagnosing'],['awaiting_approval','queued','awaiting_parts'],['in_progress'],['testing'],['ready']];
@@ -108,26 +109,7 @@ export default function Home() {
       </div>
     </div>}
 
-    {tab==='queue' && (() => {
-      const all = rows||[], key = (r:any) => groupOf(r.status)?.key;
-      const now = all.filter(r => key(r)==='work'), next = all.filter(r => key(r)==='check'||key(r)==='wait'), done = all.filter(r => key(r)==='ready');
-      const row = (r:any, ready=false) => { const at = STAGES.findIndex(s => s.includes(r.status));
-        return <li key={r.ref} data-rv><button className={'qrow'+(r.ref===mine?' mine':'')} style={{ ['--c' as any]: groupOf(r.status)?.color }} onClick={() => { save(r.ref); scrollTo(0,0); }}>
-          <span className="qn">{r.turn ?? <LuCircleCheck aria-label="جاهز"/>}</span>
-          <span className="qt"><b><T>{r.device}</T></b><small><T>{r.work || AR[r.status]}</T></small></span>
-          <span className="qs"><span className="qst"><i/>{AR[r.status]}</span>{r.price!=null && <small><T>{money(r.price)}</T></small>}</span>
-          {!ready && <span className="mini" aria-hidden="true">{STAGES.map((_,k) => <i key={k} className={k<=at?'on':''}/>)}</span>}
-        </button></li>; };
-      const sec = (title:string, list:any[], color:string, empty:string, cls='', ready=false) => <section className="qsec"><h2><i style={{ background: color }}/>{title}<small>{list.length}</small></h2>
-        {list.length ? <ul className={'qlist '+cls}>{list.map(r => row(r, ready))}</ul> : <p className="q-empty">{empty}</p>}</section>;
-      return <div className="queue">
-        <div className="q-head"><h1>طابور الأجهزة</h1><span className="live"><i/>بيتحدّث لوحده</span></div>
-        {me ? <div className="mine-strip"><LuTicket aria-hidden="true"/><div><b><T>{me.device}</T></b><small>{AR[me.status]}{me.turn != null && <> · دورك رقم <T>{me.turn}</T></>}</small></div>
-          <button className="ghost" onClick={() => save('')}>إلغاء</button></div> : <p className="q-hint">دوس على جهازك لمتابعته.</p>}
-        {!rows ? (!failed && <Loader/>) : <>
-          {sec('شغالين عليها', now, GROUPS[2].color, 'مفيش أجهزة بتتصلح دلوقتي.', 'now')}
-          <div className="q-cols">{sec('مستنية دورها', next, GROUPS[1].color, 'مفيش أجهزة مستنية.')}{sec('جاهز للتسليم', done, GROUPS[3].color, 'مفيش أجهزة جاهزة.', '', true)}</div></>}
-      </div>; })()}
+    {tab==='queue' && (!rows ? (!failed && <Loader/>) : <Queue rows={rows} mine={mine} save={save}/>)}
 
     {tab==='help' && (() => { const ctx = me ? ' (' + iso(me.device) + '، رقم الإيصال ' + me.ref + ')' : '';
       const Q: [string,string][] = [['عايز أسأل عن جهازي','ممكن أسأل عن '+(me ? 'جهاز '+iso(me.device) : 'جهازي')+'؟'+(me ? ' رقم الإيصال '+me.ref : '')],
