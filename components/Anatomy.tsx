@@ -12,9 +12,8 @@ const INFO: Record<string,[string,string]> = {
 const TIPS = ['بلاش تسيب الموبايل في الشمس أو في العربية.', 'لو الموبايل وقع في مية: اقفله وما تشحنوش، وهاته بسرعة.', 'البطارية المنفوخة خطر، ما تضغطش عليها ولا تشحنها.', 'اعمل نسخة من صورك قبل أي صيانة.', 'استخدم شاحن وكابل أصليين، ده بيحمي البطارية وبوردة الشحن.'];
 export default function Anatomy({ ask, dev }: { ask: (t: string) => string; dev: string }) {
   const [on, setOn] = useState(NAMES[0]);
-  return <div className="card anatomy" data-rv><h2>موبايلك من جوه</h2><p className="sub">اضغط على أي رقم في الرسم.</p>
+  return <div className="card anatomy" data-rv><h2>موبايلك من جوه</h2><p className="sub">اضغط على اسم أي جزء في الرسم.</p>
     <Blueprint active={on} onPick={setOn}/>
-    <div className="bp-keys">{NAMES.map((n,i) => <button type="button" key={n} aria-pressed={on===n} onClick={() => setOn(n)}><b>{i+1}</b>{n}</button>)}</div>
     <div className="an-info" key={on}><h3>{on}</h3><p>{INFO[on][0]}</p><small>أعطال شائعة: {INFO[on][1]}</small>
       <a className="pick" data-snd href={ask('عندي مشكلة في ' + on + ' ' + dev)} target="_blank" rel="noreferrer">استفسار عن {on}</a></div></div>;
 }

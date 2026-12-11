@@ -671,7 +671,7 @@ input,select{border-radius:14px!important;min-height:50px}
 .tabbar .tab.cta svg{border-radius:50%}.intake-go{justify-self:stretch}
 
 /* line drawing */
-.bp{display:block;width:100%;max-width:400px;margin:8px auto;fill:none;stroke:#7fa6bd;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
+.bp{display:block;width:100%;height:auto;aspect-ratio:400/430;max-width:400px;margin:8px auto;fill:none;stroke:#7fa6bd;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
 .bp-part{cursor:pointer;outline:0;transition:stroke .25s}.in .bp-part{animation:bpfade .5s ease calc(var(--i)*.12s) backwards}
 .bp-part.on,.bp-part:focus-visible{stroke:#1689c9;stroke-width:2}
 .bp-lead{stroke-dasharray:3 3;stroke-width:1}.bp-end{fill:#7fa6bd;stroke:none}.bp-tag{fill:#fff}
