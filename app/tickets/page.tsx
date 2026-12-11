@@ -20,5 +20,5 @@ export default function Tickets() {
       return <Link className="trow" key={r.id} href={'/tickets/'+r.id}><span className="num" style={{ background: c ? c+'26' : undefined }}>{Number(r.ref.slice(3))}</span>
         <span><b><bdi>{r.brand} {r.model}</bdi></b><small><bdi>{r.customers.full_name}</bdi></small></span>
         <span className="st"><span className="chip" style={{ borderColor: c }}><i style={{ background: c }}/>{AR[r.status]}</span>{isOpen(r.status) && <small>{NEXT[r.status]}</small>}</span></Link>; })}
-    {!list.length && <div className="empty"><p>لا توجد أجهزة هنا.</p></div>}</div>;
+    {!list.length && <div className="empty"><p>مفيش أجهزة هنا.</p></div>}</div>;
 }

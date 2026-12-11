@@ -8,10 +8,10 @@ export default function Track() {
   const load = async () => { const { data } = await db.rpc('track_repair',{p_ref:args().get('ref'),p_token:args().get('token')}); set(data); };
   useEffect(() => { load(); }, []);
   if (t===undefined) return <Loader/>;
-  if (!t) return <section className="trk"><p>تعذر عرض التذكرة. تأكد من رابط المتابعة.</p></section>;
+  if (!t) return <section className="trk"><p>مش عارفين نفتح الصفحة، اتأكد من اللينك.</p></section>;
   const decide = async (a:boolean) => { if (await run(db.rpc('decide_quote',{p_quote:t.quotation.id,p_approve:a,p_token:args().get('token')}))) load(); };
   const ask = t.status==='awaiting_approval' && t.quotation?.status==='pending';
-  const say: Record<string,string> = {received:'استلمنا جهازك',diagnosing:'بنفحص جهازك',awaiting_approval:ask?'محتاجين موافقتك':'تم تسجيل ردك',queued:'جهازك في الدور',awaiting_parts:'مستنيين قطعة الغيار',in_progress:'جهازك بيتصلح',testing:'بنجرّب جهازك',ready:'جهازك جاهز، تعالى استلمه',delivered:'تم التسليم',cancelled:'الطلب ملغي'};
+  const say: Record<string,string> = {received:'استلمنا جهازك',diagnosing:'بنفحص جهازك',awaiting_approval:ask?'محتاجين موافقتك':'تم تسجيل ردك',queued:'جهازك في الدور',awaiting_parts:'مستنيين قطعة الغيار',in_progress:'جهازك بيتصلح',testing:'بنجرّب جهازك',ready:'جهازك جاهز، تعالى استلمه',delivered:'اتسلّم',cancelled:'الطلب ملغي'};
   return <section className="trk"><div className="trk-main"><Logo/>
     <div className="hero"><small><bdi>{t.device}</bdi> · <bdi dir="ltr">{t.ref}</bdi></small><h1>{say[t.status]}</h1>{t.quotation && <p>السعر <b>{money(t.quotation.amount)}</b></p>}</div>
     <Steps status={t.status}/>

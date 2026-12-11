@@ -703,3 +703,8 @@ button:active,.btn:active,.pick:active,.wa-cta:active,.tiles a:active{transform:
 .dash-head .btn,.app .next button:not(.link){background:var(--accent);color:#fff}
 .app .next button.ghost{background:#fff;color:var(--accent);border-color:var(--accent)}
 @media(max-width:959px){.tabs{background:#fff;box-shadow:0 8px 28px #1a7bb02e}.tabs button{color:var(--mute)}.tabs button[aria-current=true]{color:var(--accent)}.tab-ind{background:#e8f5fd}}
+
+/* shine on the plus */
+.plus-shine{position:absolute;inset:0;overflow:hidden;pointer-events:none;-webkit-mask:url(/logo-plus.png) center/100% 100% no-repeat;mask:url(/logo-plus.png) center/100% 100% no-repeat}
+.plus-shine::after{content:"";position:absolute;top:-10%;bottom:-10%;left:0;width:11%;background:#fff;opacity:.85;transform:translateX(-300%) skewX(-20deg);animation:plusshine 2.6s ease-in-out 1.2s infinite}
+@keyframes plusshine{0%{transform:translateX(300%) skewX(-20deg)}45%,100%{transform:translateX(1100%) skewX(-20deg)}}

@@ -22,8 +22,8 @@ function ProfitSplit() {
   const shopCut = valid ? r2(profit * shopPct / 100) : 0;
 
   return <section><h3>نسبة المحل من الربح</h3>
-    <p>المحل حاليًا يأخذ <b>{pctText(current)}%</b> من ربح كل جهاز، ونصيبي <b>{pctText(100 - current)}%</b>.
-      <br/><small>الربح = الإيراد − تكلفة القطع والمصاريف المباشرة للجهاز. الفاتورة تحسب النسبة تلقائيًا عند إصدارها.</small></p>
+    <p>المحل دلوقتي بياخد <b>{pctText(current)}%</b> من ربح كل جهاز، ونصيبي <b>{pctText(100 - current)}%</b>.
+      <br/><small>الربح = الإيراد − تكلفة القطع والمصاريف المباشرة للجهاز. الفاتورة بتحسب النسبة لوحدها.</small></p>
     <form className="fields" onSubmit={async e => {
       e.preventDefault();
       if (!valid) return;
@@ -35,9 +35,9 @@ function ProfitSplit() {
         : 'اكتب نسبة بين 0 و 100'}</p>
       <label style={{ gridColumn: '1/-1', flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <input type="checkbox" checked={applyOpen} onChange={e => setApplyOpen(e.target.checked)} style={{ minHeight: 0 }}/>
-        طبّق النسبة الجديدة على الأجهزة المفتوحة التي لم تصدر فاتورتها أيضًا
+        طبّق النسبة الجديدة على الأجهزة المفتوحة اللي لسه معملتلهاش فاتورة
       </label>
-      <small style={{ gridColumn: '1/-1' }}>بدون هذا الاختيار تسري النسبة الجديدة على الأجهزة التي تُستلم من الآن. الفواتير المصدرة لا تتغير أبدًا.</small>
+      <small style={{ gridColumn: '1/-1' }}>من غير الاختيار ده النسبة الجديدة هتمشي على الأجهزة اللي هتستلمها من دلوقتي. الفواتير القديمة مش بتتغير.</small>
       <button disabled={!valid || shopPct === current && !applyOpen}>حفظ النسبة</button></form>
     {rules.length > 1 && <><h3>سجل التغييرات</h3>
       {rules.map((r: any) => <div className="row" key={r.id}><span>{when(r.created_at)}</span><span>المحل {pctText(100 - Number(r.technician_pct))}%</span><span>نصيبي {pctText(Number(r.technician_pct))}%</span></div>)}</>}

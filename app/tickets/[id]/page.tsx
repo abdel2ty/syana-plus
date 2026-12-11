@@ -79,17 +79,17 @@ export default function Ticket() {
           <select name="part" required>{parts?.map((p:any)=><option key={p.id} value={p.id}>{p.name} (متاح {p.qty})</option>)}</select><input name="qty" type="number" min="1" defaultValue="1"/><button>صرف</button></form></details>}
 
       <details className="fold"><summary>الفلوس والفاتورة</summary>
-        <p>{q ? <>السعر <b>{money(q.amount)}</b> ({AR[q.status]})</> : 'لا يوجد سعر بعد'} · مدفوع <b>{money(paid)}</b>{left!=null && <> · متبقي <b>{money(left)}</b></>}</p>
+        <p>{q ? <>السعر <b>{money(q.amount)}</b> ({AR[q.status]})</> : 'لسه مفيش سعر'} · مدفوع <b>{money(paid)}</b>{left!=null && <> · متبقي <b>{money(left)}</b></>}</p>
         {inv && <p>الإيراد {money(inv.revenue)} | التكلفة {money(inv.direct_cost)} | نصيبي {money(inv.technician_share)} | المحل {money(inv.shop_share)}</p>}
         <form className="inline" onSubmit={async e=>{const f=e.currentTarget, v=values(e); payKey.current ||= crypto.randomUUID();
           if (await act(db.rpc('record_payment',{p_ticket:id,p_amount:Number(v.amount),p_method:'cash',p_key:payKey.current}))) { payKey.current=null; f.reset(); }}}>
           <input name="amount" type="number" step="0.01" inputMode="decimal" placeholder="دفعة نقدية (بالسالب للاسترداد)" required/><button className="ghost">تسجيل دفعة</button></form>
         {!inv && q && s!=='diagnosing' && <>{quote('تعديل السعر (سعر جديد)')}</>}</details>
 
-      <details className="fold"><summary>ما يظهر للعميل في التتبع</summary>
+      <details className="fold"><summary>اللي العميل بيشوفه</summary>
         <form className="inline" onSubmit={e=>{const v=values(e); act(db.from('repair_tickets').update({public_work:v.w}).eq('id',id));}}><input name="w" defaultValue={t.public_work||''} required/><button>حفظ</button></form></details>
 
-      <details className="fold"><summary>السجل وتغيير الحالة يدويًا</summary>
+      <details className="fold"><summary>السجل وتغيير الحالة بإيدك</summary>
         {[...t.status_history].sort((a:any,b:any)=>a.id-b.id).map((h:any)=><div key={h.id} className="logrow"><span>{AR[h.to_status]}</span><small>{when(h.changed_at)}</small></div>)}
         <div className="btns">{next?.filter((x:any)=>x.f===s).map((x:any) => <button key={x.t} className="ghost" disabled={busy} onClick={go(x.t)}>{AR[x.t]}</button>)}</div></details>
       </div></div>

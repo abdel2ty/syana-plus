@@ -48,7 +48,7 @@ export function TrendChart({ data, series, kind = 'bars', height = 240, unit = '
       {data.map((d, i) => <rect key={i} x={cx(i) - band / 2} y={pad.t} width={band} height={ph} fill="transparent"
         onPointerEnter={() => setHi(i)} onPointerMove={() => setHi(i)} onClick={() => setHi(i)}/>)}
     </svg>
-    {empty && <p className="chart-empty">لا توجد بيانات في هذه الفترة</p>}
+    {empty && <p className="chart-empty">مفيش بيانات في الفترة دي</p>}
     {hi !== null && <div className="tip" style={{ left: tipLeft }}><b>{data[hi].full || data[hi].label}</b>
       {series.map((s, k) => <span key={s.name}><i style={{ background: s.color }}/>{s.name}: <b>{fmt(s, data[hi].v[k])}</b></span>)}</div>}
     <table className="sr"><caption>{series.map(s => s.name).join(' / ')}</caption><tbody>
@@ -78,7 +78,7 @@ export function Donut({ slices, center }: { slices: { label: string; value: numb
 /** Ranked horizontal bars (brands, etc.). */
 export function HBars({ rows, color, format = compact }: { rows: { label: string; value: number; note?: string }[]; color: string; format?: (n: number) => string }) {
   const max = Math.max(1, ...rows.map(r => r.value));
-  if (!rows.length) return <p className="chart-empty static">لا توجد بيانات في هذه الفترة</p>;
+  if (!rows.length) return <p className="chart-empty static">مفيش بيانات في الفترة دي</p>;
   return <div className="hbars">{rows.map(r => <div key={r.label} className="hrow">
     <span className="hl">{r.label}{r.note && <small>{r.note}</small>}</span>
     <span className="ht"><i style={{ width: Math.max(2, (r.value / max) * 100) + '%', background: color }}/></span>

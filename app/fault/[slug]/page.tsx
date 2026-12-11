@@ -14,7 +14,7 @@ export default function FaultPage() {
   const shop: any = useShop();
   const [dev, setDev] = useState('');
   useEffect(() => { try { setDev(localStorage.getItem('myDevice') || ''); } catch {} }, []);
-  if (!f) return <section className="fault"><Link className="home-btn" href="/"><LuHouse aria-hidden="true" />الرجوع للرئيسية</Link><h1>العطل ده مش موجود</h1></section>;
+  if (!f) return <section className="fault"><Link className="home-btn" href="/"><LuHouse aria-hidden="true" />ارجع للرئيسية</Link><h1>العطل ده مش موجود</h1></section>;
   const href = wa(shop?.whatsapp || '', 'عندي مشكلة في ' + f.title + (dev ? ' ' + dev : ''));
   return <section className="fault">
     <div className="f-head"><h1>{f.title}</h1><p className="lead">{f.lead}</p></div>
@@ -27,7 +27,7 @@ export default function FaultPage() {
     <div className="card"><h2>هنعمل إيه في الورشة؟</h2><ol className="wlist">{f.steps.map(t => <li key={t}>{t}</li>)}</ol></div>
  <div className="card tipbox"><h2>نصيحة</h2><p>{f.tip}</p></div>
     <a className="wa-cta" data-snd href={href} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true" />اسأل على واتساب</a>
-    <Link className="home-btn" href="/"><LuHouse aria-hidden="true" />الرجوع للرئيسية</Link>
+    <Link className="home-btn" href="/"><LuHouse aria-hidden="true" />ارجع للرئيسية</Link>
     <h2 className="more-h">أعطال تانية</h2><div className="more">{FAULTS.filter(x => x.slug !== f.slug).map(x => <Link key={x.slug} href={'/fault/' + x.slug}>{x.title}</Link>)}</div>
     </div></div>
   </section>;

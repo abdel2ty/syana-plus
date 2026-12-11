@@ -12,9 +12,9 @@ const ACTIONS = [['/tickets/new', 'استلام جهاز', LuClipboardPlus], ['/
 const MONEY: Series[] = [{ name: 'الإيراد', color: '#7cc0ea' }, { name: 'الربح', color: '#05649c' }];
 
 function Delta({ pct }: { pct: number | null }) {
-  if (pct === null) return <small className="delta flat"><LuMinus aria-hidden="true"/>لا توجد مقارنة</small>;
+  if (pct === null) return <small className="delta flat"><LuMinus aria-hidden="true"/>مفيش مقارنة</small>;
   const Ic = pct >= 0 ? LuTrendingUp : LuTrendingDown;
-  return <small className={'delta ' + (pct >= 0 ? 'up' : 'down')}><Ic aria-hidden="true"/>{Math.abs(pct)}% {pct >= 0 ? 'أعلى' : 'أقل'} من الفترة السابقة</small>;
+  return <small className={'delta ' + (pct >= 0 ? 'up' : 'down')}><Ic aria-hidden="true"/>{Math.abs(pct)}% {pct >= 0 ? 'أعلى' : 'أقل'} عن الفترة اللي فاتت</small>;
 }
 
 export default function Dashboard() {
@@ -56,7 +56,7 @@ export default function Dashboard() {
     <div className="todo">{todo.map(([h, n, l, hot]) => <Link key={l} href={h} className={hot ? 'hot' : ''}><b>{n}</b><span>{l}</span></Link>)}</div>
 
     <div className="dash-grid">
-    <section className="panel open-panel"><h3>الأجهزة المفتوحة ({open.length})</h3>{!open.length && <p>لا توجد أجهزة مفتوحة.</p>}
+    <section className="panel open-panel"><h3>الأجهزة المفتوحة ({open.length})</h3>{!open.length && <p>مفيش أجهزة مفتوحة.</p>}
       <div className="open-list">{open.map((x: any) => { const g = groupOf(x.status), isLate = x.expected_at && Date.parse(x.expected_at) < Date.now(), age = Math.floor((Date.now() - Date.parse(x.received_at)) / 864e5);
         return <Link className="oitem" key={x.id} href={'/tickets/' + x.id}><span className="num" style={{ background: g?.color + '33' }}>{Number(x.ref.slice(3))}</span>
           <span><b><bdi>{x.brand} {x.model}</bdi></b><small>{isLate ? 'متأخر عن الموعد' : NEXT[x.status]}</small></span>
@@ -77,7 +77,7 @@ export default function Dashboard() {
       <section className="panel span2"><h3>أجهزة مستلمة ({intake.length})</h3>
         <TrendChart data={intake_by_time} series={[{ name: 'أجهزة مستلمة', color: '#0668a3', fmt: (n: number) => String(n) }]} kind="area" height={200}/></section>
       <section className="panel"><h3>الربح حسب الشركة</h3><HBars rows={brandRows} color="#0668a3" format={compact}/></section>
-      <section className="panel"><h3>أكثر الأيام استلامًا</h3><TrendChart data={by_day} series={[{ name: 'أجهزة', color: '#3d9bd6', fmt: (n: number) => String(n) }]} height={190} gap={40}/></section>
+      <section className="panel"><h3>أكتر أيام بنستلم فيها</h3><TrendChart data={by_day} series={[{ name: 'أجهزة', color: '#3d9bd6', fmt: (n: number) => String(n) }]} height={190} gap={40}/></section>
       {low.length > 0 && <section className="panel"><h3>نواقص المخزن</h3>{low.map((x: any) => <p key={x.id} className="low"><LuTriangleAlert aria-hidden="true"/><bdi>{x.name}</bdi>: المتاح <bdi>{x.qty}</bdi></p>)}</section>}
     </div>
     </div>

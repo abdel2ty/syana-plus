@@ -3,16 +3,16 @@ import { createClient } from '@supabase/supabase-js';
 import { toast } from './fx';
 import { useCallback, useEffect, useState } from 'react';
 export const db = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!);
-export const AR: Record<string,string> = {received:'تم الاستلام',diagnosing:'قيد الفحص',awaiting_approval:'بانتظار الموافقة',queued:'في الطابور',awaiting_parts:'بانتظار قطع غيار',in_progress:'قيد الإصلاح',testing:'قيد الاختبار',ready:'جاهز للتسليم',delivered:'تم التسليم',cancelled:'ملغي',pending:'معلقة',approved:'مقبولة',rejected:'مرفوضة'};
+export const AR: Record<string,string> = {received:'استلمناه',diagnosing:'بيتفحص',awaiting_approval:'مستني الموافقة',queued:'في الطابور',awaiting_parts:'مستني قطعة غيار',in_progress:'بيتصلح',testing:'بنجربه',ready:'جاهز للتسليم',delivered:'اتسلّم',cancelled:'اتلغى',pending:'مستنية',approved:'موافق عليه',rejected:'مرفوض'};
 // Wrap free text (device names, IMEI, phones) so Arabic/English/digits never reorder the sentence around them.
 export const iso = (s:any) => '\u2068' + s + '\u2069';
 export const money = (n:any) => Number(n||0).toFixed(2)+' ج.م';
 export const when = (d:string) => new Date(d).toLocaleString('ar-EG',{timeZone:'Africa/Cairo'});
-const ERR: Record<string,string> = { quotation_not_approved:'لازم العميل يوافق على السعر الأول', invoice_required:'أصدر الفاتورة قبل التسليم', overpayment:'المبلغ أكبر من المتبقي على العميل', invalid_transition:'الخطوة دي مش متاحة في الحالة الحالية', not_ready:'الجهاز لسه مش جاهز', refund_exceeds_paid:'الاسترداد أكبر من المدفوع' };
+const ERR: Record<string,string> = { quotation_not_approved:'لازم العميل يوافق على السعر الأول', invoice_required:'اعمل الفاتورة قبل التسليم', overpayment:'المبلغ أكبر من المتبقي على العميل', invalid_transition:'الخطوة دي مش متاحة في الحالة الحالية', not_ready:'الجهاز لسه مش جاهز', refund_exceeds_paid:'الاسترداد أكبر من المدفوع' };
 export async function run(q: PromiseLike<any>) {
   const { data, error } = await q;
-  if (error) { console.error(error); const k = Object.keys(ERR).find(x => String(error.message).includes(x)); toast(k ? ERR[k] : 'لم تتم العملية: '+error.message,false); return null; }
-  toast('تمت العملية');
+  if (error) { console.error(error); const k = Object.keys(ERR).find(x => String(error.message).includes(x)); toast(k ? ERR[k] : 'العملية متمتش: '+error.message,false); return null; }
+  toast('تمام، اتعملت');
   return data ?? true;
 }
 export function useData(fn: () => PromiseLike<any>, deps: any[] = []) {

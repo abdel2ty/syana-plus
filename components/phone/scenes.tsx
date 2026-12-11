@@ -67,7 +67,7 @@ const SCENES: Record<string, () => React.ReactElement> = {
     <Pin n={1} x={332} y={50} tx={196} ty={70} /><Pin n={2} x={30} y={118} tx={118} ty={113} /><Pin n={3} x={30} y={200} tx={120} ty={198} />
     <Tag x={290} y={284} t="فتحة المايك" a="middle" />
   </Frame>,
-  power: () => <Frame title="لا يعمل: مسار الطاقة">
+  power: () => <Frame title="مش بيفتح: مسار الطاقة">
     <g transform="translate(22 24) scale(2)"><MainBoard hot="pmic" /></g>
     <path d="M86 236V226H150V160H241V86H246" fill="none" stroke="#fff" strokeWidth="2.4" strokeDasharray="7 5" strokeLinejoin="round" />
     <g transform="translate(196 160)"><circle r="9" fill="#fff" stroke={C.deep} strokeWidth="1.4" /><path d="M-4.5 -4.5L4.5 4.5M4.5 -4.5L-4.5 4.5" stroke="#135e86" strokeWidth="2" strokeLinecap="round" /></g>
