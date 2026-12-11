@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
+import { FaWhatsapp } from 'react-icons/fa6';
 import { LuHouse } from 'react-icons/lu';
 import FaultArt from '@/components/phone/scenes';
 import { FAULTS } from '@/lib/faults';
@@ -25,9 +26,9 @@ export default function FaultPage() {
     <div className="card"><h2>الأعراض</h2><ul className="sym">{f.symptoms.map(t => <li key={t}>{t}</li>)}</ul></div>
     <div className="card"><h2>هنعمل إيه في الورشة؟</h2><ol className="wlist">{f.steps.map(t => <li key={t}>{t}</li>)}</ol></div>
  <div className="card tipbox"><h2>نصيحة</h2><p>{f.tip}</p></div>
-    <a className="wa-cta" data-snd href={href} target="_blank" rel="noreferrer">استفسر عن {f.title} على واتساب</a>
+    <a className="wa-cta" data-snd href={href} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true" />اسأل على واتساب</a>
     <Link className="home-btn" href="/"><LuHouse aria-hidden="true" />الرجوع للرئيسية</Link>
-    <div className="more">{FAULTS.filter(x => x.slug !== f.slug).map(x => <Link key={x.slug} href={'/fault/' + x.slug}>{x.title}</Link>)}</div>
+    <h2 className="more-h">أعطال تانية</h2><div className="more">{FAULTS.filter(x => x.slug !== f.slug).map(x => <Link key={x.slug} href={'/fault/' + x.slug}>{x.title}</Link>)}</div>
     </div></div>
   </section>;
 }
