@@ -2,9 +2,9 @@
 import { useEffect, useState } from 'react';
 import Screwdriver3D from './Screwdriver3D';
 import { AR, money } from '@/lib/db';
-export const Loader = () => <div className="loader" role="status"><img className="loader-logo" src="/logo-white.png" alt="صيانة بلس"/><Screwdriver3D/><p>جارٍ التحميل…</p></div>;
-// Put your logo file at public/logo.png, then replace the text with <img src="/logo-white.png" alt="صيانة بلس"/>
-export const Logo = () => <img className="brand logo" src="/logo-white.png" alt="صيانة بلس"/>;
+export const Loader = () => <div className="loader" role="status"><img className="loader-logo" src="/logo-light.png" alt="صيانة بلس"/><Screwdriver3D/><p>جارٍ التحميل…</p></div>;
+// Put your logo file at public/logo-light.png, then replace the text with <img src="/logo-light.png" alt="صيانة بلس"/>
+export const Logo = () => <img className="brand logo" src="/logo-light.png" alt="صيانة بلس"/>;
 export function Count({to}:{to:number}) {
   return <>{money(to)}</>;
 }

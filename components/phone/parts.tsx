@@ -3,10 +3,10 @@ import React from 'react';
 export const C = { ink: '#0b3047', deep: '#135e86', mid: '#2fa5e1', soft: '#8ccdf0', pale: '#d8eefa' };
 const stops = (a: [number, string][]) => a.map(([o, c]) => <stop key={o} offset={o} stopColor={c} />);
 export const Defs = () => <defs>
-  <linearGradient id="pa-glass" x1="0" y1="0" x2="1" y2="1">{stops([[0, '#fff'], [.55, '#bfe3f5'], [1, '#6fb8e3']])}</linearGradient>
-  <linearGradient id="pa-metal" x1="0" y1="0" x2="1" y2="1">{stops([[0, '#f6fcff'], [.5, '#a9d3ea'], [1, '#5d9fc6']])}</linearGradient>
-  <linearGradient id="pa-board" x1="0" y1="0" x2="1" y2="1">{stops([[0, '#2a82b5'], [1, '#0f4a70']])}</linearGradient>
-  <linearGradient id="pa-cell" x1="0" y1="0" x2="1" y2="1">{stops([[0, '#f1faff'], [1, '#7cc0ea']])}</linearGradient>
+  <linearGradient id="pa-glass" x1="0" y1="0" x2="1" y2="1">{stops([[0, '#d9effb'], [1, '#d9effb']])}</linearGradient>
+  <linearGradient id="pa-metal" x1="0" y1="0" x2="1" y2="1">{stops([[0, '#c4e0f0'], [1, '#c4e0f0']])}</linearGradient>
+  <linearGradient id="pa-board" x1="0" y1="0" x2="1" y2="1">{stops([[0, '#2a82b5'], [1, '#2a82b5']])}</linearGradient>
+  <linearGradient id="pa-cell" x1="0" y1="0" x2="1" y2="1">{stops([[0, '#cfe9f8'], [1, '#cfe9f8']])}</linearGradient>
   <linearGradient id="pa-screen" x1="0" y1="0" x2="0" y2="1">{stops([[0, '#1a5a84'], [1, '#0a2b40']])}</linearGradient>
   <radialGradient id="pa-lens" cx=".35" cy=".3" r=".9">{stops([[0, '#6fc0ee'], [.45, '#135e86'], [1, '#06202f']])}</radialGradient>
   <radialGradient id="pa-bulge" cx=".4" cy=".35" r=".8">{stops([[0, '#fff'], [.6, '#a9d3ea'], [1, '#4f94bd']])}</radialGradient>

@@ -80,7 +80,7 @@ export default function Home() {
   return <div className="site">
     {intro && <Intro leaving={leaving} onEnter={enter}/>}
 
-    <header className={'topbar' + (scrolled ? ' scrolled' : '')}><img className="logo" src="/logo-white.png" alt="صيانة بلس"/><span className="grow"/>
+    <header className={'topbar' + (scrolled ? ' scrolled' : '')}><img className="logo" src="/logo-light.png" alt="صيانة بلس"/><span className="grow"/>
       {install && <button className="install" data-snd onClick={() => { install.prompt(); setInstall(null); }}>تثبيت التطبيق</button>}
       <div className="tabs" ref={tabsRef}><i className="tab-ind" aria-hidden="true" style={{ width: ind.w, transform: `translateX(${ind.x}px)` }}/>{TABS.map(([k,n,Ic]) => <button key={k} aria-current={tab===k} onClick={() => { setTab(k); scrollTo(0,0); }}><Ic aria-hidden="true"/>{n}</button>)}</div></header>
 
