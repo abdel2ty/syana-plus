@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { useData, money, all, total, wa, cairoDay, AR } from '@/lib/db';
+import { useData, money, all, total, wa, cairoDay, AR, num } from '@/lib/db';
 import { Loader } from '@/components/ui';
 export default function Customers() {
   const [q,setQ] = useState('');
@@ -13,5 +13,5 @@ export default function Customers() {
       const spent = total(billed.flatMap((t:any)=>[].concat(t.invoices)),'revenue'), due = spent - total(billed.flatMap((t:any)=>t.payments),'amount');
       return <section key={c.id}><details><summary><b><bdi>{c.full_name}</bdi></b> <bdi dir="ltr">{c.phone}</bdi> | <bdi>{tickets.length}</bdi> زيارة | تعامل <bdi>{money(spent)}</bdi>{due>0 && ' | عليه '+money(due)}</summary>
         <p><a href={wa(c.phone)} target="_blank" rel="noreferrer">مراسلة واتساب</a></p>
-        {tickets.map((t:any) => <Link className="row" key={t.id} href={'/tickets/'+t.id}><b>{t.ref}</b><span><bdi>{t.brand} {t.model}</bdi></span><span>{AR[t.status]}</span><span>{cairoDay(t.received_at)}</span></Link>)}</details></section>; })}</div></div>;
+        {tickets.map((t:any) => <Link className="row" key={t.id} href={'/tickets/'+t.id}><b>{num(t)}</b><span><bdi>{t.brand} {t.model}</bdi></span><span>{AR[t.status]}</span><span>{cairoDay(t.received_at)}</span></Link>)}</details></section>; })}</div></div>;
 }

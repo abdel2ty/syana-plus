@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { Loader, Steps } from '@/components/ui';
-import { db, run, values, useData, money, when, AR, wa, iso } from '@/lib/db';
+import { db, run, values, useData, money, when, AR, wa, iso, num } from '@/lib/db';
 import { groupOf, NEXT } from '@/lib/stages';
 
 const CANCELABLE = ['received','diagnosing','awaiting_approval','queued','awaiting_parts'];
@@ -54,12 +54,12 @@ export default function Ticket() {
     body = <div className="btns">{B(left! > 0 ? 'استلمت الفلوس وسلّمت' : 'سلّمت الجهاز', ()=>done(true))}{left! > 0 && B('سلّمت والفلوس عليه', ()=>done(false),'ghost')}</div>; }
   else { hint = s==='delivered' ? 'الجهاز اتسلم للعميل.' : 'الجهاز ملغي.'; }
 
-  return <><div className="receipt"><h1>إيصال استلام <bdi dir="ltr">{t.ref}</bdi></h1>
+  return <><div className="receipt"><h1>إيصال استلام رقم {num(t)}</h1>
       {[['التاريخ',when(t.received_at)],['العميل',t.customers.full_name+' - '+t.customers.phone],['الجهاز',t.brand+' '+t.model],['IMEI',t.imei],['الشكوى',t.complaint],['الحالة عند الاستلام',t.condition_in],['الملحقات',t.accessories],['السعر',q ? money(q.amount) : 'بعد الفحص'],['المدفوع',money(paid)]].map(([k,v])=><p key={k}><b>{k}: </b>{v||'-'}</p>)}<p>توقيع العميل: ........................</p></div>
 
     <div className="tk cq">
       <Link href="/tickets" className="back">← كل الأجهزة</Link>
-      <div className="tk-head"><div><h1><bdi>{t.brand} {t.model}</bdi></h1><p><bdi dir="ltr">{t.ref}</bdi> · <bdi>{t.customers.full_name}</bdi> · <a href={'tel:'+t.customers.phone}><bdi dir="ltr">{t.customers.phone}</bdi></a></p><p className="cmp">{t.complaint}</p></div>
+      <div className="tk-head"><div><h1><bdi>{t.brand} {t.model}</bdi></h1><p>إيصال {num(t)} · <bdi>{t.customers.full_name}</bdi> · <a href={'tel:'+t.customers.phone}><bdi dir="ltr">{t.customers.phone}</bdi></a></p><p className="cmp">{t.complaint}</p></div>
         <span className="chip" style={{ borderColor: g?.color }}><i style={{ background: g?.color }}/>{AR[s]}</span></div>
       <Steps status={s}/>
 
@@ -68,7 +68,7 @@ export default function Ticket() {
         {CANCELABLE.includes(s) && <button className="link danger" onClick={()=> sure ? go('cancelled')() : setSure(true)}>{sure ? 'متأكد؟ اضغط تاني للإلغاء' : 'إلغاء الجهاز'}</button>}</section>
 
       <div className="tk-tools">
-        <button onClick={()=>open(wa(t.customers.phone, `أهلاً ${iso(t.customers.full_name)}، جهازك ${iso(t.brand+' '+t.model)} (${iso(t.ref)}) حالته: ${AR[s]}\n${link}`))}>إرسال الحالة واتساب</button>
+        <button onClick={()=>open(wa(t.customers.phone, `أهلاً ${iso(t.customers.full_name)}، جهازك ${iso(t.brand+' '+t.model)} (إيصال ${num(t)}) حالته: ${AR[s]}\n${link}`))}>إرسال الحالة واتساب</button>
         <button className="ghost" onClick={()=>navigator.clipboard?.writeText(link).then(()=>run(Promise.resolve({data:true})))}>نسخ رابط المتابعة</button>
         <button className="ghost" onClick={()=>print()}>طباعة الإيصال</button></div>
       </div><div className="tk-side">

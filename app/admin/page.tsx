@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { LuClipboardPlus, LuWrench, LuPackage, LuUsers, LuChartColumn, LuMessageCircle, LuBanknote, LuTrendingUp, LuTrendingDown, LuSmartphone, LuHandCoins, LuTriangleAlert, LuMinus } from 'react-icons/lu';
 import { Loader } from '@/components/ui';
 import { TrendChart, Legend, Donut, HBars, compact, type Series } from '@/components/charts';
-import { money, useData, AR, total, all, cairoDay } from '@/lib/db';
+import { money, useData, AR, total, all, cairoDay, num } from '@/lib/db';
 import { GROUPS, groupOf, NEXT } from '@/lib/stages';
 import { RANGES, span, within, delta, bucket, weekdays, type Range } from '@/lib/analytics';
 
@@ -58,7 +58,7 @@ export default function Dashboard() {
     <div className="dash-grid">
     <section className="panel open-panel"><h3>الأجهزة المفتوحة ({open.length})</h3>{!open.length && <p>مفيش أجهزة مفتوحة.</p>}
       <div className="open-list">{open.map((x: any) => { const g = groupOf(x.status), isLate = x.expected_at && Date.parse(x.expected_at) < Date.now(), age = Math.floor((Date.now() - Date.parse(x.received_at)) / 864e5);
-        return <Link className="oitem" key={x.id} href={'/tickets/' + x.id}><span className="num" style={{ background: g?.color + '33' }}>{Number(x.ref.slice(3))}</span>
+        return <Link className="oitem" key={x.id} href={'/tickets/' + x.id}><span className="num" style={{ background: g?.color + '33' }}>{num(x)}</span>
           <span><b><bdi>{x.brand} {x.model}</bdi></b><small>{isLate ? 'متأخر عن الموعد' : NEXT[x.status]}</small></span>
           <span className="st"><span className="chip" style={{ borderColor: g?.color }}><i style={{ background: g?.color }}/>{AR[x.status]}</span><small>منذ {age} يوم</small></span></Link>; })}</div></section>
 

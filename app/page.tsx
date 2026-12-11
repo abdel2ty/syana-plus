@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { FaWhatsapp } from 'react-icons/fa6';
 import { LuStore, LuCircleCheck, LuTicket, LuHouse, LuListOrdered, LuPhone, LuChevronLeft, LuChevronsUp } from 'react-icons/lu';
-import { db, AR, money, wa, iso } from '@/lib/db';
+import { db, AR, money, wa, iso, num } from '@/lib/db';
 import { toast } from '@/lib/fx';
 import { Loader } from '@/components/ui';
 import { useReveal } from '@/components/useReveal';
@@ -27,7 +27,7 @@ const TABS = [['home','الرئيسية',LuHouse],['queue','الطابور',LuLi
 const T = ({children}:{children:React.ReactNode}) => <bdi>{children}</bdi>;
 const Icon = ({d}:{d:string}) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} pathLength="1"/></svg>;
 const dirOf = (v:string) => { const m = v.match(/[A-Za-z\u0590-\u08FF]/); return !m || /[\u0590-\u08FF]/.test(m[0]) ? 'rtl' : 'ltr'; };
-const toRef = (v:string) => { const n = v.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\D/g,''); return n ? 'SP-'+n.padStart(6,'0') : ''; };
+const toNum = (v:string) => Number(v.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/\D/g,''));
 
 // Resets on every full load, so the intro always waits for "ادخل"; in-app trips back home skip it.
 let entered = false;
@@ -60,8 +60,8 @@ export default function Home() {
   useEffect(() => { if (rows && mine && !rows.some(r => r.ref === mine)) { setMine(''); try { localStorage.removeItem('myRef'); } catch {} } }, [rows, mine]);
   const save = (ref:string) => { setMine(ref); try { localStorage.setItem('myRef', ref); } catch {} };
   const saveDevice = (v:string) => { setDevice(v); try { localStorage.setItem('myDevice', v); } catch {} };
-  const find = (e:React.FormEvent<HTMLFormElement>) => { e.preventDefault(); const ref = toRef(new FormData(e.currentTarget).get('n') as string); if (!ref) return;
-    if (!rows || rows.some(r => r.ref === ref)) { setMiss(''); save(ref); } else setMiss(ref); };
+  const find = (e:React.FormEvent<HTMLFormElement>) => { e.preventDefault(); const n = toNum(new FormData(e.currentTarget).get('n') as string); if (!n || !rows) return;
+    const hit = rows.find(r => num(r) === n); if (hit) { setMiss(''); save(hit.ref); } else setMiss(String(n)); };
   const stage = me ? STAGES.findIndex(s => s.includes(me.status)) : -1;
 
   const track = <div className="card hero" aria-live="polite" data-rv>
@@ -111,8 +111,8 @@ export default function Home() {
 
     {tab==='queue' && (!rows ? (!failed && <Loader/>) : <Queue rows={rows} mine={mine} save={save}/>)}
 
-    {tab==='help' && (() => { const ctx = me ? ' (' + iso(me.device) + '، رقم الإيصال ' + me.ref + ')' : '';
-      const Q: [string,string][] = [['عايز أسأل عن جهازي','ممكن أسأل عن '+(me ? 'جهاز '+iso(me.device) : 'جهازي')+'؟'+(me ? ' رقم الإيصال '+me.ref : '')],
+    {tab==='help' && (() => { const ctx = me ? ' (' + iso(me.device) + '، رقم الإيصال ' + num(me) + ')' : '';
+      const Q: [string,string][] = [['عايز أسأل عن جهازي','ممكن أسأل عن '+(me ? 'جهاز '+iso(me.device) : 'جهازي')+'؟'+(me ? ' رقم الإيصال '+num(me) : '')],
         ['عايز أعرف تكلفة الإصلاح','عايز أعرف تكلفة إصلاح '+dev+ctx],['الجهاز جاهز؟ هستلمه إمتى؟',''+dev+' جاهز للاستلام؟'+ctx]];
       return <div className="cpage">
         <div className="c-hero" data-rv><svg className="c-mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M38 6h24a6 6 0 016 6v26h26a6 6 0 016 6v12a6 6 0 01-6 6H68v26a6 6 0 01-6 6H38a6 6 0 01-6-6V62H6a6 6 0 01-6-6V44a6 6 0 016-6h26V12a6 6 0 016-6z"/></svg><div><h1>كلّم {shop.contact_name}</h1><p>بنرد عليك في أقرب وقت.</p></div></div>

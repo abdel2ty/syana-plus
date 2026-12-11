@@ -2,7 +2,7 @@
 import { Loader } from '@/components/ui';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { db, AR, useData } from '@/lib/db';
+import { db, AR, useData, num } from '@/lib/db';
 import { groupOf, NEXT } from '@/lib/stages';
 const TABS = [['open','المفتوحة'],['check','فحص وموافقة'],['wait','في الطابور'],['work','إصلاح واختبار'],['ready','جاهزة'],['done','مسلّمة / ملغية'],['all','الكل']] as const;
 const isOpen = (s:string) => !['delivered','cancelled'].includes(s);
@@ -12,12 +12,12 @@ export default function Tickets() {
   const [rows] = useData(() => db.from('repair_tickets').select('*,customers(full_name,phone)').order('received_at',{ascending:false}).limit(200));
   if (!rows) return <Loader/>;
   const pass = (r:any) => g==='all' || (g==='open' ? isOpen(r.status) : g==='done' ? !isOpen(r.status) : groupOf(r.status)?.key===g);
-  const list = rows.filter((r:any) => pass(r) && [r.ref,r.model,r.brand,r.imei,r.customers.full_name,r.customers.phone].join(' ').includes(q));
+  const list = rows.filter((r:any) => pass(r) && [String(num(r)),r.ref,r.model,r.brand,r.imei,r.customers.full_name,r.customers.phone].join(' ').includes(q));
   return <div className="list-page"><div className="page-head"><h1>الأجهزة</h1><Link className="btn" href="/tickets/new">+ استلام جهاز</Link></div>
     <input className="search" placeholder="ابحث برقم الإيصال أو الاسم أو الموبايل أو الموديل" onChange={e=>setQ(e.target.value)}/>
     <div className="seg" role="group" aria-label="التصفية">{TABS.map(([k,n]) => <button key={k} type="button" aria-pressed={g===k} onClick={()=>setG(k)}>{n}</button>)}</div>
     {list.map((r:any) => { const c = groupOf(r.status)?.color;
-      return <Link className="trow" key={r.id} href={'/tickets/'+r.id}><span className="num" style={{ background: c ? c+'26' : undefined }}>{Number(r.ref.slice(3))}</span>
+      return <Link className="trow" key={r.id} href={'/tickets/'+r.id}><span className="num" style={{ background: c ? c+'26' : undefined }}>{num(r)}</span>
         <span><b><bdi>{r.brand} {r.model}</bdi></b><small><bdi>{r.customers.full_name}</bdi></small></span>
         <span className="st"><span className="chip" style={{ borderColor: c }}><i style={{ background: c }}/>{AR[r.status]}</span>{isOpen(r.status) && <small>{NEXT[r.status]}</small>}</span></Link>; })}
     {!list.length && <div className="empty"><p>مفيش أجهزة هنا.</p></div>}</div>;

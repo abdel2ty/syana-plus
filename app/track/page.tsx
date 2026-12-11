@@ -1,7 +1,7 @@
 'use client';
 import { Loader, Logo, Steps } from '@/components/ui';
 import { useEffect, useState } from 'react';
-import { db, run, money, when, AR } from '@/lib/db';
+import { db, run, money, when, AR, num } from '@/lib/db';
 export default function Track() {
   const [t,set] = useState<any>(undefined);
   const args = () => new URLSearchParams(location.search);
@@ -13,7 +13,7 @@ export default function Track() {
   const ask = t.status==='awaiting_approval' && t.quotation?.status==='pending';
   const say: Record<string,string> = {received:'استلمنا جهازك',diagnosing:'بنفحص جهازك',awaiting_approval:ask?'محتاجين موافقتك':'تم تسجيل ردك',queued:'جهازك في الدور',awaiting_parts:'مستنيين قطعة الغيار',in_progress:'جهازك بيتصلح',testing:'بنجرّب جهازك',ready:'جهازك جاهز، تعالى استلمه',delivered:'اتسلّم',cancelled:'الطلب ملغي'};
   return <section className="trk"><div className="trk-main"><Logo/>
-    <div className="hero"><small><bdi>{t.device}</bdi> · <bdi dir="ltr">{t.ref}</bdi></small><h1>{say[t.status]}</h1>{t.quotation && <p>السعر <b>{money(t.quotation.amount)}</b></p>}</div>
+    <div className="hero"><small><bdi>{t.device}</bdi> · إيصال {num(t)}</small><h1>{say[t.status]}</h1>{t.quotation && <p>السعر <b>{money(t.quotation.amount)}</b></p>}</div>
     <Steps status={t.status}/>
     {ask && <div className="trk-btns"><button onClick={()=>decide(true)}>موافق على السعر</button><button className="ghost" onClick={()=>decide(false)}>مش موافق</button></div>}</div>
     <details className="trk-log"><summary>تفاصيل أكتر</summary>{t.timeline.map((h:any,i:number)=><div key={i} className="logrow"><span>{AR[h.status]}</span><small><bdi>{when(h.at)}</bdi></small></div>)}</details></section>;

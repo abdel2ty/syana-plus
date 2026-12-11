@@ -33,3 +33,5 @@ export async function all(table: string, sel = '*') {
 export const wa = (phone: string, text = '') => 'https://wa.me/' + phone.replace(/\D/g,'').replace(/^0/,'20') + '?text=' + encodeURIComponent(text);
 export const total = (a: any[], k: string) => a.reduce((s,x) => s + Math.round(Number(x[k])*100), 0) / 100;
 export const cairoDay = (d: string | number) => new Date(d).toLocaleDateString('en-CA',{timeZone:'Africa/Cairo'});
+// Short receipt number shown to people; ref and id stay internal.
+export const num = (t: any): number => t.no ?? Number(t.ref.slice(3));
