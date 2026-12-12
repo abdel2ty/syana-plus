@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { LuCircleCheck, LuCircleX, LuBell } from 'react-icons/lu';
 import { db, money } from '@/lib/db';
 import { notify, toast } from '@/lib/fx';
+import { enablePush } from '@/lib/push';
 
 const KEY = 'seenQuotes';
 const read = (): string[] | null => { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch { return null; } };
@@ -14,7 +15,7 @@ export default function Decisions() {
   const [list, setList] = useState<any[]>([]), [perm, setPerm] = useState('none');
   const told = useRef(new Set<string>());
   useEffect(() => {
-    if ('Notification' in window) setPerm(Notification.permission);
+    if ('Notification' in window) { setPerm(Notification.permission); enablePush().catch(console.error); }
     const load = async () => {
       const { data } = await db.from('quotations').select('id,amount,status,decided_at,ticket_id,repair_tickets(brand,model)').neq('status', 'pending').order('decided_at', { ascending: false }).limit(30);
       if (!data) return;
@@ -36,7 +37,7 @@ export default function Decisions() {
   }, []);
   const done = (id: string) => { write([...(read() || []), id]); setList(l => l.filter(x => x.id !== id)); };
   return <div className="dec" aria-live="polite">
-    {perm === 'default' && <button type="button" className="tab dec-on" onClick={async () => setPerm(await Notification.requestPermission())}><LuBell aria-hidden="true"/>فعّل تنبيهات ردود العملاء</button>}
+    {perm === 'default' && <button type="button" className="tab dec-on" onClick={async () => { const p = await Notification.requestPermission(); setPerm(p); if (p === 'granted') toast(await enablePush().catch(() => false) ? 'التنبيهات اتفعلت على الجهاز ده' : 'التنبيهات متفعلتش، جرّب تاني', true); }}><LuBell aria-hidden="true"/>فعّل تنبيهات ردود العملاء</button>}
     {list.map(x => <div key={x.id} className={'dec-item' + (x.status === 'approved' ? '' : ' no')}>
       {x.status === 'approved' ? <LuCircleCheck aria-hidden="true"/> : <LuCircleX aria-hidden="true"/>}
       <Link href={'/tickets/' + x.ticket_id} onClick={() => done(x.id)}><b>{x.status === 'approved' ? 'العميل وافق' : 'العميل رفض'}</b><span><bdi>{x.repair_tickets?.brand} {x.repair_tickets?.model}</bdi> · {money(x.amount)}</span></Link>
