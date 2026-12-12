@@ -1,14 +1,17 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { LuVolume2, LuVolumeX, LuImageOff, LuImages } from 'react-icons/lu';
+import { LuVolume2, LuVolumeX, LuImageOff, LuImages, LuX, LuChevronRight, LuChevronLeft, LuMaximize2, LuCircleCheck, LuCalendarDays } from 'react-icons/lu';
 import { db, when } from '@/lib/db';
 import { cld } from '@/lib/cloud';
 import { BEFORE_AFTER, getPref, setPref, unlock } from '@/lib/voice';
 import { useVoice, Caption } from './useVoice';
 import { Loader, PageHero } from './ui';
 
-// "قبل وبعد": real jobs from the shop. The sliding line reveals the repaired device over the photo of how it arrived.
-export function Compare({ before, after, device }: { before: string; after: string; device: string }) {
+const steps = (w?: string | null) => (w || '').split(/[،,+\n/]+/).map(s => s.trim()).filter(Boolean);
+const day = (d: string) => when(d).split('،')[0];
+
+// "قبل وبعد": real jobs from the shop. The sliding beam reveals the repaired device over the photo of how it arrived.
+export function Compare({ before, after, device, fit = false }: { before: string; after: string; device: string; fit?: boolean }) {
   const box = useRef<HTMLDivElement>(null), [p, setP] = useState(50), [anim, setAnim] = useState(false), [bad, setBad] = useState(false);
   useEffect(() => {
     const el = box.current; if (!el || !('IntersectionObserver' in window)) return;
@@ -21,19 +24,49 @@ export function Compare({ before, after, device }: { before: string; after: stri
   }, []);
   const move = (x: number) => { const r = box.current!.getBoundingClientRect(); setP(Math.min(100, Math.max(0, ((x - r.left) / r.width) * 100))); };
   if (bad) return <div className="ba-img ba-bad"><LuImageOff aria-hidden="true" />الصورة مش بتفتح</div>;
-  return <div ref={box} className={'ba-img' + (anim ? ' anim' : '')} style={{ ['--p' as any]: p + '%' }} role="slider" tabIndex={0} aria-label={'قبل وبعد: ' + device} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p)}
+  return <div ref={box} className={'ba-img' + (anim ? ' anim' : '') + (fit ? ' fit' : '')} style={{ ['--p' as any]: p + '%' }} role="slider" tabIndex={0} aria-label={'قبل وبعد: ' + device} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(p)}
     onPointerDown={e => { setAnim(false); e.currentTarget.setPointerCapture(e.pointerId); move(e.clientX); }}
     onPointerMove={e => { if (e.currentTarget.hasPointerCapture(e.pointerId)) move(e.clientX); }}
     onKeyDown={e => { if (e.key === 'ArrowLeft') setP(v => Math.min(100, v + 5)); if (e.key === 'ArrowRight') setP(v => Math.max(0, v - 5)); }}>
-    <img src={cld(before, 900)} alt={'قبل: ' + device} loading="lazy" draggable={false} onError={() => setBad(true)} />
-    <img className="ba-top" src={cld(after, 900)} alt={'بعد: ' + device} loading="lazy" draggable={false} onError={() => setBad(true)} />
-    <span className="ba-tag ba-a">بعد</span><span className="ba-tag ba-b">قبل</span>
+    <img src={cld(before, fit ? 1600 : 900)} alt={'قبل: ' + device} loading="lazy" draggable={false} onError={() => setBad(true)} />
+    <img className="ba-top" src={cld(after, fit ? 1600 : 900)} alt={'بعد: ' + device} loading="lazy" draggable={false} onError={() => setBad(true)} />
+    <span className="ba-tag ba-a">بعد الصيانة</span><span className="ba-tag ba-b">زي ما استلمناه</span>
     <i className="ba-line" aria-hidden="true"><b /></i>
+  </div>;
+}
+
+// Full-screen viewer, opened from a job card with the same circle reveal and chrome as the 3D lab.
+function Viewer({ rows, start, origin, onClose }: { rows: any[]; start: number; origin: { x: string; y: string }; onClose: () => void }) {
+  const [i, setI] = useState(start), [out, setOut] = useState(false), r = rows[i], todo = steps(r.work);
+  const close = () => { if (out) return; setOut(true); setTimeout(onClose, 380); };
+  const go = (d: number) => setI(v => (v + d + rows.length) % rows.length);
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); if (e.key === 'ArrowLeft') go(1); if (e.key === 'ArrowRight') go(-1); };
+    addEventListener('keydown', key); const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    return () => { removeEventListener('keydown', key); document.body.style.overflow = prev; };
+  }, []);
+  return <div className={'pl-modal' + (out ? ' out' : '')} style={{ ['--ox' as any]: origin.x, ['--oy' as any]: origin.y }} role="dialog" aria-modal="true" aria-label={'قبل وبعد: ' + r.device}>
+    <div className="pl-stage ba-vstage">
+      <div className="ba-vwrap"><Compare key={r.id} before={r.before_url} after={r.after_url} device={r.device} fit /></div>
+      <div className="pl-top"><button type="button" className="pl-x" onClick={close} aria-label="إغلاق"><LuX aria-hidden="true" /></button><b>قبل وبعد</b></div>
+      <p className="pl-tip">اسحب الخط وشوف الفرق.</p>
+    </div>
+    <div className="pl-panel">
+      <div className="pl-nav"><small>{i + 1} من {rows.length}</small><span className="grow" />
+        <button type="button" className="pl-step" onClick={() => go(1)} aria-label="اللي بعده"><LuChevronRight aria-hidden="true" /></button>
+        <button type="button" className="pl-step" onClick={() => go(-1)} aria-label="اللي قبله"><LuChevronLeft aria-hidden="true" /></button></div>
+      <div key={r.id} className="pl-card2 pl-scroll"><h3><bdi>{r.device}</bdi></h3>
+        <small className="ba-when"><LuCalendarDays aria-hidden="true" />اتسلّم {day(r.done_at)}</small>
+        <h4>اللي اتعمل في الجهاز</h4>
+        {todo.length ? <ul className="ba-done">{todo.map(t => <li key={t}><LuCircleCheck aria-hidden="true" />{t}</li>)}</ul> : <p>صيانة وفحص كامل قبل التسليم.</p>}
+        <h4>الفرق</h4><p>الصورة اللي على اليمين زي ما الجهاز وصلنا، واللي على الشمال بعد ما خلّصنا الشغل واختبرناه.</p></div>
+    </div>
   </div>;
 }
 
 export default function Gallery({ active }: { active: boolean }) {
   const [rows, setRows] = useState<any[] | null>(null), [failed, setFailed] = useState(false), [has, setHas] = useState(false), [snd, setSnd] = useState(false);
+  const [view, setView] = useState<{ i: number; x: string; y: string } | null>(null);
   const voice = useVoice(BEFORE_AFTER), played = useRef(false);
   useEffect(() => {
     db.rpc('public_gallery').then(({ data, error }) => { if (error) setFailed(true); else setRows(data || []); });
@@ -42,18 +75,23 @@ export default function Gallery({ active }: { active: boolean }) {
   }, []);
   // The comment plays once, the first time the tab is opened, if the visitor chose sound.
   useEffect(() => { if (active && has && rows?.length && snd && !played.current) { played.current = true; const id = setTimeout(voice.play, 500); return () => clearTimeout(id); } }, [active, has, rows, snd]);
-  useEffect(() => { if (!active) voice.stop(); }, [active]);
+  useEffect(() => { if (!active || view) voice.stop(); }, [active, view]);
   const toggle = () => { if (snd) { voice.stop(); setPref('off'); setSnd(false); } else { setPref('on'); unlock(); setSnd(true); voice.play(); } };
+  const openAt = (i: number, el: HTMLElement) => { const b = el.getBoundingClientRect(); setView({ i, x: b.left + b.width / 2 + 'px', y: b.top + b.height / 2 + 'px' }); };
   if (!rows) return failed ? <p role="alert" className="fail">مقدرناش نحمّل الشغل، جرّب تاني بعد شوية.</p> : <Loader />;
   return <div className="ba">
     <PageHero icon={LuImages} title="قبل وبعد" sub="شغل حقيقي طلع من عندنا. حرّك الخط وشوف الفرق بنفسك.">
       {rows.length > 0 && <span className="phero-stat"><b>{rows.length}</b>جهاز اتصلح</span>}
       {has && <button type="button" className="ba-snd" onClick={toggle} aria-pressed={snd} aria-label={snd ? 'اقفل الصوت' : 'شغّل الصوت'}>{snd ? <LuVolume2 aria-hidden="true" /> : <LuVolumeX aria-hidden="true" />}</button>}
     </PageHero>
-    <Caption v={voice} className="ba-cap" />
     {!rows.length && <p className="ba-empty">لسه مفيش شغل معروض. هنضيف هنا أول ما نخلّص.</p>}
-    <div className="ba-list">{rows.map(r => <article key={r.id} className="card ba-card">
-      <Compare before={r.before_url} after={r.after_url} device={r.device} />
-      <div className="ba-info"><h2><bdi>{r.device}</bdi></h2>{r.work && <p>{r.work}</p>}<small>{when(r.done_at).split('،')[0]}</small></div></article>)}</div>
+    <div className="ba-list">{rows.map((r, n) => <article key={r.id} className="ba-stage">
+      <div className="ba-frame"><Compare before={r.before_url} after={r.after_url} device={r.device} />{n === 0 && <Caption v={voice} />}</div>
+      <div className="ba-rep">
+        <div className="ba-rh"><h2><bdi>{r.device}</bdi></h2><button type="button" className="ba-open" onClick={e => openAt(n, e.currentTarget)} aria-label={'افتح ' + r.device + ' بالتفصيل'}><LuMaximize2 aria-hidden="true" />بالتفصيل</button></div>
+        <small className="ba-when"><LuCalendarDays aria-hidden="true" />اتسلّم {day(r.done_at)}</small>
+        {steps(r.work).length > 0 && <ul className="ba-done">{steps(r.work).map(t => <li key={t}><LuCircleCheck aria-hidden="true" />{t}</li>)}</ul>}
+      </div></article>)}</div>
+    {view && <Viewer rows={rows} start={view.i} origin={{ x: view.x, y: view.y }} onClose={() => setView(null)} />}
   </div>;
 }
