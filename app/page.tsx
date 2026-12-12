@@ -4,7 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { FaWhatsapp } from 'react-icons/fa6';
 import { LuStore, LuCircleCheck, LuTicket, LuHouse, LuListOrdered, LuPhone, LuChevronLeft, LuChevronsUp, LuImages } from 'react-icons/lu';
 import { db, AR, money, wa, iso, num } from '@/lib/db';
-import { toast } from '@/lib/fx';
+import { toast, notify } from '@/lib/fx';
+import { useQueue } from '@/lib/useQueue';
 import { Loader } from '@/components/ui';
 import { useReveal } from '@/components/useReveal';
 import { useShop } from '@/lib/shop';
@@ -39,7 +40,7 @@ const toNum = (v:string) => Number(v.replace(/[٠-٩]/g,d=>String('٠١٢٣٤٥�
 let entered = false;
 
 export default function Home() {
-  const [rows,set] = useState<any[]|null>(null), [mine,setMine] = useState(''), [failed,setFailed] = useState(false);
+  const { rows, failed, at, busy, refresh } = useQueue(), [mine,setMine] = useState('');
   const [tab,setTab] = useState<'home'|'queue'|'work'|'help'>('home'), [install,setInstall] = useState<any>(null);
   const before = useRef('');
   const tabsRef = useRef<HTMLDivElement>(null), [ind,setInd] = useState({x:0,w:0}), [scrolled,setScrolled] = useState(false);
@@ -53,15 +54,13 @@ export default function Home() {
     try { setMine(localStorage.getItem('myRef') || ''); setDevice(localStorage.getItem('myDevice') || ''); } catch {}
     const offer = (e:any) => { e.preventDefault(); setInstall(e); };
     addEventListener('beforeinstallprompt', offer);
-    const load = async () => { const { data, error } = await db.rpc('public_queue'); setFailed(!!error); if (!error) set(data); };
-    load(); const id = setInterval(load, 30000);
-    return () => { clearInterval(id); removeEventListener('beforeinstallprompt', offer); }; }, []);
+    return () => removeEventListener('beforeinstallprompt', offer); }, []);
   const me = rows?.find(r => r.ref === mine);
   useEffect(() => { const fit = () => { const b = tabsRef.current?.querySelector<HTMLElement>('[aria-current=true]'); if (b) setInd({x:b.offsetLeft,w:b.offsetWidth}); };
     fit(); addEventListener('resize',fit); (document as any).fonts?.ready.then(fit); return () => removeEventListener('resize',fit); }, [tab, intro]);
   useEffect(() => { const on = () => setScrolled(scrollY > 6); on(); addEventListener('scroll',on,{passive:true}); return () => removeEventListener('scroll',on); }, []);
   useReveal([tab, rows?.length, intro && !leaving, !!me]);
-  useEffect(() => { const now = me ? me.ref+me.status : ''; if (me && before.current.startsWith(me.ref) && before.current !== now) toast('حالة جهازك اتغيرت: '+AR[me.status]); before.current = now; }, [me?.ref, me?.status]);
+  useEffect(() => { const now = me ? me.ref+me.status : ''; if (me && before.current.startsWith(me.ref) && before.current !== now) { toast('حالة جهازك اتغيرت: '+AR[me.status]); notify('جهازك: '+AR[me.status], me.device); } before.current = now; }, [me?.ref, me?.status]);
   useEffect(() => { if (rows && mine && !rows.some(r => r.ref === mine)) { setMine(''); try { localStorage.removeItem('myRef'); } catch {} } }, [rows, mine]);
   const save = (ref:string) => { setMine(ref); try { localStorage.setItem('myRef', ref); } catch {} };
   const saveDevice = (v:string) => { setDevice(v); try { localStorage.setItem('myDevice', v); } catch {} };
@@ -114,7 +113,7 @@ export default function Home() {
       </div>
     </div>}
 
-    {tab==='queue' && (!rows ? (!failed && <Loader/>) : <Queue rows={rows} mine={mine} save={save}/>)}
+    {tab==='queue' && (!rows ? (!failed && <Loader/>) : <Queue rows={rows} mine={mine} save={save} at={at} busy={busy} refresh={refresh} find={find} miss={miss} clearMiss={() => setMiss('')} ask={ask}/>)}
 
     {tab==='work' && <Gallery active/>}
 

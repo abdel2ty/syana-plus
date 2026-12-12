@@ -15,6 +15,11 @@
 شغّل `supabase/migrations/006_before_after.sql` مرة واحدة. بعدها من صفحة أي جهاز في الأدمن افتح «صور قبل وبعد» وحط روابط Cloudinary. الصور مش بتترفع على الداتابيز، بس اللينكات.
 التعليق الصوتي بتاع القسم ده: حط الملف في `public/sfx/before-after.mp3` وهيشتغل لوحده (لو الملف مش موجود القسم بيشتغل من غير صوت).
 
+## رفع صور قبل وبعد من الموبايل مباشرة (اختياري)
+1. في Cloudinary: Settings > Upload > Add upload preset، اختار Signing mode = Unsigned وسمّيه مثلًا `siana`.
+2. في `.env.local` ضيف `NEXT_PUBLIC_CLOUDINARY_CLOUD=اسم-الكلاود` و `NEXT_PUBLIC_CLOUDINARY_PRESET=siana`.
+3. أعد تشغيل المشروع. هيظهر زرار «صوّر / ارفع» في صفحة «قبل وبعد» بالأدمن (والصورة بتتصغّر قبل الرفع). من غيرهم تقدر تلصق لينك زي الأول.
+
 ## ملاحظة
 أُضيفت مكتبة الأيقونات react-icons، شغّل `npm install` مرة بعد التحديث.
 

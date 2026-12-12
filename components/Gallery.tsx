@@ -1,14 +1,14 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { LuVolume2, LuVolumeX, LuImageOff } from 'react-icons/lu';
+import { LuVolume2, LuVolumeX, LuImageOff, LuImages } from 'react-icons/lu';
 import { db, when } from '@/lib/db';
 import { cld } from '@/lib/cloud';
 import { BEFORE_AFTER, getPref, setPref, unlock } from '@/lib/voice';
 import { useVoice, Caption } from './useVoice';
-import { Loader } from './ui';
+import { Loader, PageHero } from './ui';
 
 // "قبل وبعد": real jobs from the shop. The sliding line reveals the repaired device over the photo of how it arrived.
-function Compare({ before, after, device }: { before: string; after: string; device: string }) {
+export function Compare({ before, after, device }: { before: string; after: string; device: string }) {
   const box = useRef<HTMLDivElement>(null), [p, setP] = useState(50), [anim, setAnim] = useState(false), [bad, setBad] = useState(false);
   useEffect(() => {
     const el = box.current; if (!el || !('IntersectionObserver' in window)) return;
@@ -46,8 +46,10 @@ export default function Gallery({ active }: { active: boolean }) {
   const toggle = () => { if (snd) { voice.stop(); setPref('off'); setSnd(false); } else { setPref('on'); unlock(); setSnd(true); voice.play(); } };
   if (!rows) return failed ? <p role="alert" className="fail">مقدرناش نحمّل الشغل، جرّب تاني بعد شوية.</p> : <Loader />;
   return <div className="ba">
-    <div className="ba-head"><div><h1>قبل وبعد</h1><p>شغل حقيقي طلع من عندنا. حرّك الخط وشوف الفرق بنفسك.</p></div>
-      {has && <button type="button" className="ba-snd" onClick={toggle} aria-pressed={snd} aria-label={snd ? 'اقفل الصوت' : 'شغّل الصوت'}>{snd ? <LuVolume2 aria-hidden="true" /> : <LuVolumeX aria-hidden="true" />}</button>}</div>
+    <PageHero icon={LuImages} title="قبل وبعد" sub="شغل حقيقي طلع من عندنا. حرّك الخط وشوف الفرق بنفسك.">
+      {rows.length > 0 && <span className="phero-stat"><b>{rows.length}</b>جهاز اتصلح</span>}
+      {has && <button type="button" className="ba-snd" onClick={toggle} aria-pressed={snd} aria-label={snd ? 'اقفل الصوت' : 'شغّل الصوت'}>{snd ? <LuVolume2 aria-hidden="true" /> : <LuVolumeX aria-hidden="true" />}</button>}
+    </PageHero>
     <Caption v={voice} className="ba-cap" />
     {!rows.length && <p className="ba-empty">لسه مفيش شغل معروض. هنضيف هنا أول ما نخلّص.</p>}
     <div className="ba-list">{rows.map(r => <article key={r.id} className="card ba-card">

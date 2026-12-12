@@ -15,3 +15,12 @@ export function Steps({status}:{status:string}) {
   if (at === undefined) return null;
   return <ol className="steps">{['استلمناه','السعر','الإصلاح','جاهز'].map((s,i) => <li key={s} className={i<at?'done':i===at?'now':''}>{s}</li>)}</ol>;
 }
+
+// One header for every public tab, so Queue / Work / Help feel like the same app as the 3D home.
+export function PageHero({ icon: Ic, title, sub, children }: { icon: React.ComponentType<any>; title: string; sub?: string; children?: React.ReactNode }) {
+  return <header className="phero" data-rv>
+    <span className="phero-ic"><Ic aria-hidden="true"/></span>
+    <div className="phero-tx"><h1>{title}</h1>{sub && <p>{sub}</p>}</div>
+    {children && <div className="phero-end">{children}</div>}
+  </header>;
+}

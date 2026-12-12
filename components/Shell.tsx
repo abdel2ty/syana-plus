@@ -2,15 +2,19 @@
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { LuLayoutDashboard, LuWrench, LuClipboardPlus, LuPackage, LuUsers, LuSlidersHorizontal, LuChartColumn, LuVolume2, LuVolumeX, LuLogOut, LuEllipsis, LuHouse } from 'react-icons/lu';
+import { LuLayoutDashboard, LuWrench, LuClipboardPlus, LuPackage, LuUsers, LuSlidersHorizontal, LuChartColumn, LuVolume2, LuVolumeX, LuLogOut, LuEllipsis, LuHouse, LuImages, LuChevronRight } from 'react-icons/lu';
 import { db } from '@/lib/db';
 import { sound } from '@/lib/fx';
 import Contact from './Contact';
 import Logo from './Logo';
 import { Loader } from './ui';
-const tabs = [['/admin','اللوحة',LuLayoutDashboard],['/tickets','الأجهزة',LuWrench],['/tickets/new','استلام',LuClipboardPlus],['/parts','المخزن',LuPackage]] as const;
-const side = [['/admin','اللوحة',LuLayoutDashboard],['/tickets','الأجهزة',LuWrench],['/parts','المخزن',LuPackage],['/customers','العملاء',LuUsers],['/reports','التقارير',LuChartColumn],['/settings','الإعدادات',LuSlidersHorizontal]] as const;
-const more = [['/customers','العملاء',LuUsers],['/reports','التقارير',LuChartColumn],['/settings','الإعدادات',LuSlidersHorizontal]] as const;
+// Admin = a phone app on every screen: app bar on top, floating dock at the bottom, everything else in the launcher sheet.
+const dockL = [['/admin','اللوحة',LuLayoutDashboard],['/tickets','الأجهزة',LuWrench]] as const;
+const dockR = [['/gallery','قبل وبعد',LuImages]] as const;
+const more = [['/parts','المخزن',LuPackage],['/customers','العملاء',LuUsers],['/reports','التقارير',LuChartColumn],['/settings','الإعدادات',LuSlidersHorizontal]] as const;
+const TITLES: [string,string][] = [['/admin','اللوحة'],['/tickets/new','استلام جهاز'],['/tickets','الأجهزة'],['/gallery','قبل وبعد'],['/parts','المخزن'],['/customers','العملاء'],['/reports','التقارير'],['/settings','الإعدادات']];
+const titleOf = (p:string) => p.startsWith('/tickets/') && p!=='/tickets/new' ? 'تفاصيل الجهاز' : TITLES.find(([h]) => h===p)?.[1] || 'صيانة بلس';
+const nested = (p:string) => p==='/tickets/new' || (p.startsWith('/tickets/') && p!=='/tickets/new');
 export default function Shell({children}:{children:React.ReactNode}) {
   const path = usePathname(), router = useRouter();
   const open = ['/','/login','/track'].includes(path) || path.startsWith('/fault');
@@ -46,25 +50,30 @@ export default function Shell({children}:{children:React.ReactNode}) {
   const MuteIcon = mute ? LuVolumeX : LuVolume2;
   const isOn = (h:string) => h==='/tickets' ? path==='/tickets' || (path.startsWith('/tickets/') && path!=='/tickets/new') : path===h;
   const moreOn = more.some(([h]) => path===h);
-  const act = (h:string) => h==='/admin' ? path===h : isOn(h);
+  const toggleMute = () => { mute ? localStorage.removeItem('mute') : localStorage.setItem('mute','1'); setMute(!mute); };
+  const out = async () => { await db.auth.signOut(); location.href='/login'; };
+  const dk = ([h,t,Ic]:readonly [string,string,any]) => <Link key={h} href={h} className={'tab dk'+(isOn(h)?' on':'')} aria-current={isOn(h)?'page':undefined}><Ic aria-hidden="true"/><span>{t}</span></Link>;
   return <div className="app appshell">
-    <aside className="side" aria-label="القائمة الرئيسية">
-      <Link href="/admin" className="side-logo"><Logo/></Link>
-      <Link href="/tickets/new" className="side-cta"><LuClipboardPlus aria-hidden="true"/>استلام جهاز جديد</Link>
-      <div className="side-nav" role="navigation">{side.map(([h,t,Ic]) => <Link key={h} href={h} className={act(h)?'on':''} aria-current={act(h)?'page':undefined}><Ic aria-hidden="true"/>{t}</Link>)}</div>
-      <div className="side-foot">
-        <Link href="/"><LuHouse aria-hidden="true"/>صفحة العملاء</Link>
-        <button onClick={() => { mute ? localStorage.removeItem('mute') : localStorage.setItem('mute','1'); setMute(!mute); }}>{mute ? <LuVolumeX aria-hidden="true"/> : <LuVolume2 aria-hidden="true"/>}{mute?'تشغيل الصوت':'كتم الصوت'}</button>
-        <button onClick={async()=>{await db.auth.signOut(); location.href='/login';}}><LuLogOut aria-hidden="true"/>خروج</button></div>
-    </aside>
+    <header className="abar"><div className="abar-in">
+      {nested(path) ? <button type="button" className="tab abar-back" aria-label="رجوع" onClick={() => router.back()}><LuChevronRight aria-hidden="true"/></button>
+        : <Link href="/admin" className="abar-logo" aria-label="اللوحة"><Logo/></Link>}
+      <div className="abar-t"><small>{new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',timeZone:'Africa/Cairo'})}</small><b>{titleOf(path)}</b></div>
+      <button type="button" className="tab abar-ic" aria-label={mute?'تشغيل الصوت':'كتم الصوت'} onClick={toggleMute}><MuteIcon aria-hidden="true"/></button>
+    </div></header>
     <main key={path}>{children}</main>
-    <div className="tabbar" role="navigation">
-      {tabs.map(([h,t,Ic]) => <Link key={h} href={h} className={'tab'+(isOn(h)?' on':'')+(h==='/tickets/new'?' cta':'')}><Ic aria-hidden="true"/>{t}</Link>)}
-      <button className={'tab'+(moreOn?' on':'')} onClick={() => setSheet(true)}><LuEllipsis aria-hidden="true"/>المزيد</button></div>
-    {sheet && <div className="sheet" onClick={() => setSheet(false)}><div className="sheet-in" onClick={e => e.stopPropagation()}>
-      {more.map(([h,t,Ic]) => <Link key={h} href={h}><Ic aria-hidden="true"/>{t}</Link>)}
-      <Link href="/"><LuHouse aria-hidden="true"/>صفحة العملاء</Link>
-      <button onClick={() => { mute ? localStorage.removeItem('mute') : localStorage.setItem('mute','1'); setMute(!mute); }}>{mute ? <LuVolumeX aria-hidden="true"/> : <LuVolume2 aria-hidden="true"/>}{mute?'تشغيل الصوت':'كتم الصوت'}</button>
-      <button onClick={async()=>{await db.auth.signOut(); location.href='/login';}}><LuLogOut aria-hidden="true"/>خروج</button></div></div>}
+    <nav className="dock" aria-label="القائمة الرئيسية"><div className="dock-in">
+      {dockL.map(dk)}
+      <Link href="/tickets/new" className="tab dk fab" aria-label="استلام جهاز جديد"><LuClipboardPlus aria-hidden="true"/></Link>
+      {dockR.map(dk)}
+      <button type="button" className={'tab dk'+(moreOn?' on':'')} onClick={() => setSheet(true)}><LuEllipsis aria-hidden="true"/><span>المزيد</span></button>
+    </div></nav>
+    {sheet && <div className="sheet" onClick={() => setSheet(false)}><div className="sheet-in launch" onClick={e => e.stopPropagation()}>
+      <i className="grab" aria-hidden="true"/>
+      <div className="launch-grid">
+        {more.map(([h,t,Ic]) => <Link key={h} href={h} className={path===h?'on':''}><span><Ic aria-hidden="true"/></span>{t}</Link>)}
+        <Link href="/"><span><LuHouse aria-hidden="true"/></span>صفحة العملاء</Link>
+        <button type="button" className="tab" onClick={toggleMute}><span><MuteIcon aria-hidden="true"/></span>{mute?'تشغيل الصوت':'كتم الصوت'}</button>
+        <button type="button" className="tab out" onClick={out}><span><LuLogOut aria-hidden="true"/></span>خروج</button>
+      </div></div></div>}
   </div>;
 }
