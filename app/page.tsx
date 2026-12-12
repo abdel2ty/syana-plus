@@ -6,7 +6,7 @@ import { LuStore, LuCircleCheck, LuTicket, LuHouse, LuListOrdered, LuPhone, LuCh
 import { db, AR, money, wa, iso, num } from '@/lib/db';
 import { toast, notify } from '@/lib/fx';
 import { useQueue } from '@/lib/useQueue';
-import { Loader } from '@/components/ui';
+import { Loader, PageHero } from '@/components/ui';
 import { useReveal } from '@/components/useReveal';
 import { useShop } from '@/lib/shop';
 import { GROUPS, groupOf } from '@/lib/stages';
@@ -119,7 +119,7 @@ export default function Home() {
 
     {tab==='help' && (() => { const Q = quick(me ? me.device : device, me ? num(me) : null);
       return <div className="cpage">
-        <div className="c-hero" data-rv><svg className="c-mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M38 6h24a6 6 0 016 6v26h26a6 6 0 016 6v12a6 6 0 01-6 6H68v26a6 6 0 01-6 6H38a6 6 0 01-6-6V62H6a6 6 0 01-6-6V44a6 6 0 016-6h26V12a6 6 0 016-6z"/></svg><div><h1>كلّم {shop.contact_name}</h1><p>بنرد عليك في أقرب وقت.</p></div></div>
+        <PageHero icon={LuPhone} title={'كلّم ' + shop.contact_name} sub="بنرد عليك في أقرب وقت."/>
         <a className="wa-cta" data-rv data-snd href={ask(hello)} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true"/><span><b>ابدأ محادثة على واتساب</b><small dir="ltr">{shop.whatsapp}</small></span></a>
         <div className="card quick" data-rv><h2>رسايل جاهزة</h2>{Q.map(q => <a key={q.label} data-snd href={ask(q.text)} target="_blank" rel="noreferrer">{q.label}<LuChevronLeft aria-hidden="true"/></a>)}</div>
         <div className="branch" data-rv><Link href="/admin" prefetch={false} className="hid" tabIndex={-1} aria-hidden="true"><LuStore/></Link><p>لو عايز تفاصيل أكتر عن جهازك، عدّي علينا في الفرع.</p></div></div>; })()}

@@ -1,5 +1,6 @@
 'use client';
-import { Loader } from '@/components/ui';
+import { Loader, PageHero } from '@/components/ui';
+import { LuWrench, LuClipboardPlus } from 'react-icons/lu';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { db, AR, useData, num } from '@/lib/db';
@@ -13,7 +14,7 @@ export default function Tickets() {
   if (!rows) return <Loader/>;
   const pass = (r:any) => g==='all' || (g==='open' ? isOpen(r.status) : g==='done' ? !isOpen(r.status) : groupOf(r.status)?.key===g);
   const list = rows.filter((r:any) => pass(r) && [String(num(r)),r.ref,r.model,r.brand,r.imei,r.customers.full_name,r.customers.phone].join(' ').includes(q));
-  return <div className="list-page"><div className="page-head"><h1>الأجهزة</h1><Link className="btn" href="/tickets/new">+ استلام جهاز</Link></div>
+  return <div className="list-page"><PageHero plain icon={LuWrench} title="الأجهزة" sub={list.length + ' جهاز'}><Link className="btn" href="/tickets/new"><LuClipboardPlus aria-hidden="true"/>استلام جهاز</Link></PageHero>
     <input className="search" placeholder="ابحث برقم الإيصال أو الاسم أو الموبايل أو الموديل" onChange={e=>setQ(e.target.value)}/>
     <div className="seg" role="group" aria-label="التصفية">{TABS.map(([k,n]) => <button key={k} type="button" aria-pressed={g===k} onClick={()=>setG(k)}>{n}</button>)}</div>
     {list.map((r:any) => { const c = groupOf(r.status)?.color;

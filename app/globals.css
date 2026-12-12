@@ -1082,3 +1082,174 @@ section.tk2{background:none;border:0;box-shadow:none;border-radius:0}
 .ba-stage::before{content:none}
 .ba-stage{padding:10px;border-radius:10px}
 .ba-frame,.ba-img,.ba-img.fit{border-radius:6px}
+
+
+/* ===================================================================
+   v13: one design language for the whole app.
+   The home page is the reference: soft page background, white flat cards with a hairline,
+   a tinted header block with an icon, mat-blue accent, round tabs. Every tab and every
+   admin page now uses the same container, header, card, field and button rules.
+   =================================================================== */
+:root{
+  --wrap:1360px;--gut:clamp(14px,4vw,40px);
+  --r:14px;--r-lg:22px;
+  --bg:#f5f8fc;--line:#e1eaf3;--soft:#e8f5fd;
+  --sh:0 1px 2px #0a2b3a0a,0 10px 24px -16px #1a7bb040;
+}
+@media(min-width:1700px){:root{--wrap:1520px}}
+
+/* --- one container for every page, public and admin --- */
+.site:not(.appshell) :is(.page,.qx,.cpage,.ba){width:100%;max-width:var(--wrap);margin-inline:auto;padding-inline:var(--gut)}
+.appshell main{width:100%;max-width:var(--wrap);margin-inline:auto;padding:16px var(--gut) calc(118px + env(safe-area-inset-bottom))}
+.dec{max-width:var(--wrap);padding-inline:var(--gut)}
+@media(min-width:960px){.appshell main{padding-top:24px;padding-bottom:56px}}
+
+/* --- top bar: on desktop it stays at the top, full width, content in the same container --- */
+@media(min-width:960px){
+  .site .topbar,.site .topbar.scrolled,.site:not(.appshell) .topbar,.appshell .topbar{position:sticky!important;top:0;z-index:12;width:100%;max-width:none!important;margin:0!important;
+    padding:10px max(var(--gut),calc((100% - var(--wrap))/2 + var(--gut)))!important;background:#fffffff2!important;border-bottom:1px solid var(--line)!important;
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  .topbar .logo{width:116px!important}
+  .site .page .o2{top:88px}
+  .appshell .dash-grid>.open-panel{top:88px;max-height:calc(100dvh - 104px)}
+}
+
+/* --- bottom tab bar on phones: five tabs fit, labels never cut --- */
+@media(max-width:959px){
+  .tabs{max-width:560px;gap:2px;padding:5px}
+  .tabs button{padding:0 2px!important;min-height:54px;gap:3px;font-size:11px;font-weight:600}
+  .tabs svg{width:22px;height:22px}
+  .tabs .tab-t{font-size:11px;line-height:1.2}
+}
+@media(max-width:359px){.tabs{inset-inline:8px}.tabs .tab-t,.tabs button{font-size:10px}.tabs svg{width:20px;height:20px}}
+
+/* --- cards: the same surface everywhere --- */
+.site :is(.card,.panel,.kpi,.grp,.fold,.next,.trow,.todo a,.ga-card,.set-grid>section,.rpt section,.cust-grid>section,.newpart,.part-card,.trk-main,.trk-log,.ba-stage,.oitem){
+  background:#fff;border:1px solid var(--line)!important;border-radius:var(--r)!important;box-shadow:var(--sh)!important}
+.site .hero,.site .tipcard,.site .todo a.hot{background:var(--soft)!important;border-color:#cfe6f4!important}
+.appshell .open-list .oitem{border:0!important;border-radius:0!important;box-shadow:none!important;background:none!important}
+.appshell .open-list .oitem+.oitem{border-top:1px solid var(--line)!important}
+.panel{padding:16px}.panel h3{font-size:15px}
+
+/* --- page header: one block for all tabs and admin pages --- */
+.phero{display:flex;align-items:center;gap:14px;margin:6px 0 18px;padding:18px 20px;border-radius:var(--r-lg);background:var(--soft);border:1px solid #d3e8f4;overflow:visible}
+.phero-ic{flex:none;width:54px;height:54px;border-radius:16px;background:#fff;color:var(--accent);box-shadow:none}
+.phero-tx{flex:1;min-width:0}.phero h1{margin:0;font-size:clamp(20px,3vw,26px);line-height:1.3}.phero p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.phero-end{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:10px;flex:none}
+.phero-stat{border-radius:14px;min-width:64px}
+.phero .btn,.phero .ga-live{min-height:46px;margin:0;white-space:nowrap}
+.phero .ga-live{border:1px solid var(--line)}
+@media(max-width:559px){
+  .phero{flex-wrap:wrap;padding:14px;gap:12px;margin:2px 0 14px;border-radius:18px}
+  .phero-ic{width:46px;height:46px;border-radius:14px}.phero-ic svg{width:24px;height:24px}
+  .phero-tx{flex-basis:calc(100% - 60px)}.phero p{font-size:13px}
+  .phero-end{width:100%;justify-content:stretch}.phero-end>*{flex:1 1 auto;justify-content:center;text-align:center}
+}
+.cpage>.phero,.list-page>.phero,.qx>.phero{margin:6px 0 4px}
+.cpage>.phero{grid-column:1/-1}.list-page>.phero{grid-column:1/-1}
+.dash>.phero{margin:0}
+
+/* --- fields and buttons: same feel as the home search box --- */
+.site input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),.site select,.site textarea{
+  background:#f1f6fb;border:1.5px solid transparent;border-radius:12px!important;min-height:48px;transition:background .15s,border-color .15s,box-shadow .15s}
+.site input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]):focus,.site select:focus,.site textarea:focus{background:#fff;border-color:var(--accent);box-shadow:0 0 0 3px #1a7bb024;outline:0}
+.site input::placeholder{color:#7f97a4;opacity:1}
+.btn,.appshell :is(.next button,.tk-tools button,.btns button,.inline button,.intake-go,.bae-save,.rpt-filter button,.newpart button,.part-card button,.set-grid button,.cust-search button){border-radius:12px!important}
+.appshell .btn,.appshell .next button:not(.link){min-height:48px}
+.seg{border-radius:14px;box-shadow:none;border:1px solid var(--line)}
+.seg button{border-radius:11px!important;min-height:38px}
+.chip{background:#fff}
+
+/* --- admin: phones --- */
+.kpi{container-type:inline-size}
+.appshell .kpi b{white-space:nowrap;font-size:clamp(14px,13.5cqi,24px)}
+.appshell .todo a{min-width:0}.appshell .todo span{overflow-wrap:anywhere}
+.appshell .panels,.appshell .cq .panels{min-width:0}
+.list-page .search{max-width:none}
+.appshell .tk-head{flex-direction:column;background:var(--soft);border-radius:var(--r-lg);padding:16px 18px;gap:10px}
+.appshell .tk-head h1{font-size:clamp(20px,5vw,28px)}
+@media(min-width:600px){.appshell .tk-head{flex-direction:row}}
+.appshell .steps li{font-size:12px}
+.appshell .tk-tools{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.appshell .tk-tools button{width:100%}
+.appshell .next .btns>button{flex:1 1 150px}
+.appshell .inline{flex-wrap:wrap}.appshell .inline>button{flex:1 1 120px}
+
+/* --- admin: intake spans the width, three field blocks side by side on desktop --- */
+.new-page{display:grid;gap:14px;align-content:start}
+.appshell .cq .intake{display:grid;max-width:none;grid-template-columns:minmax(0,1fr);gap:14px}
+.appshell .intake .grp{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:18px 20px;padding:18px;align-items:start}
+.appshell .intake .fold{padding:4px 16px}
+.appshell .intake .fold[open]{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+.appshell .intake .fold>summary{grid-column:1/-1}
+@media(min-width:760px){.appshell .intake-go{width:auto;min-width:260px;justify-self:start}}
+
+/* --- admin: before/after manager --- */
+.ga-list{grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));align-items:stretch}
+.ga-card{padding:14px}
+.gal-admin .search{max-width:520px}
+.ga-nudge{border-radius:var(--r)!important;box-shadow:none!important}
+@media(max-width:480px){.ga-thumbs span{width:68px;height:68px}}
+
+/* --- admin: parts, customers, settings, reports --- */
+.parts-grid,.cust-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr))}
+.part-card form,.newpart form{flex-wrap:wrap}.part-card form>input,.newpart form>input{flex:1 1 130px}
+.part-card form>button,.newpart form>button{flex:1 1 110px}
+.cust-grid summary{line-height:1.9}
+.cust-grid .row{grid-template-columns:44px 1fr auto;border-radius:10px}
+@media(max-width:520px){.cust-grid .row{grid-template-columns:40px 1fr}.cust-grid .row span:nth-child(n+3){grid-column:2}}
+.rpt .grid{background:none;border:0;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.rpt .grid section{outline:0;padding:14px 16px}.rpt .grid h2{font-size:clamp(16px,4.6vw,21px);overflow-wrap:anywhere}
+.rpt-filter{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px;align-items:end}
+.rpt-filter button{width:100%}
+.rpt .row{grid-template-columns:2fr 1fr 1fr;background:var(--bg);border-radius:10px}
+@media(min-width:960px){.set-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.set-page .set-grid>section{padding:18px}
+
+/* --- public before/after: 1 / 2 / 3 / 4 / 5 cards across, all the same height --- */
+.ba{padding-top:0;padding-bottom:120px}
+.ba-list{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);align-items:stretch}
+@media(min-width:560px){.ba-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:860px){.ba-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1100px){.ba-list{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}}
+@media(min-width:1500px){.ba-list{grid-template-columns:repeat(5,minmax(0,1fr))}}
+.ba-stage{display:flex;flex-direction:column;padding:8px;container-type:inline-size;overflow:hidden}
+.ba-frame{border-radius:10px;flex:none}.ba-img,.ba-img.fit{border-radius:10px}
+.ba-rep{flex:1;align-content:start;gap:6px;padding:10px 4px 4px}
+.ba-rh{gap:8px}.ba-rh h2{flex:1;min-width:0;font-size:15px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ba-open{width:36px;min-height:36px;height:36px;padding:0;justify-content:center;border-width:1.5px;border-radius:999px}
+.ba-open span{display:none}
+@container (min-width:290px){.ba-open{width:auto;padding:0 12px;border-radius:12px}.ba-open span{display:inline}}
+.ba-when{font-size:12.5px}
+.ba-done{gap:5px;margin-top:4px}.ba-done li{padding:3px 10px;font-size:12px}.ba-done li.more{background:#fff;border:1px solid var(--line);color:var(--mute)}
+@container (max-width:300px){
+  .ba-tag{top:7px;padding:2px 9px;font-size:11.5px}.ba-a{left:7px}.ba-b{right:7px}
+  .ba-line b{width:34px;height:34px;margin:-17px 0 0 -17px}
+}
+.ba-cap{margin:0 0 14px;border-radius:var(--r)}
+
+/* --- public queue: header + cards like the home --- */
+.qx{padding-top:0;padding-bottom:120px;animation:kenter .45s var(--ease)}
+.qx-grid{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:960px){.qx-grid{grid-template-columns:340px minmax(0,1fr);gap:20px;align-items:start}.qx-side{position:sticky;top:88px}}
+.qx-main{display:grid;gap:14px;min-width:0}
+.qx-sec{padding:16px}.qx-sec h2{margin:0 0 12px;font-size:17px}.qx-sec h2 small{font-weight:400}
+.qx-sec ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.qx-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:12px;align-items:center;width:100%;min-height:64px;margin:0;padding:10px 12px;text-align:start;
+  background:var(--bg);color:var(--ink);border:1.5px solid transparent;border-radius:12px;transition:background .2s,border-color .2s,transform .15s}
+.qx-row:hover{background:#eef6fc}.qx-row.mine{background:var(--soft);border-color:var(--accent)}
+.qx-row .num{width:44px;height:44px;background:#fff;color:var(--deep)}.qx-row.mine .num{background:var(--accent);color:#fff}
+.qx-t{min-width:0}.qx-t b,.qx-t small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.qx-t b{font-size:15px}.qx-t small{font-size:12.5px}
+@media(max-width:430px){.qx-row{grid-template-columns:44px minmax(0,1fr)}.qx-row .chip{grid-column:2;justify-self:start}}
+.qx-me{text-align:center;padding:20px 16px;background:var(--soft)!important;border-color:#cfe6f4!important}
+.qx-me small{display:block;color:var(--deep);font-weight:600}.qx-me strong{display:block;font:700 56px/1.2 Alexandria,sans-serif;color:var(--accent)}.qx-me p{margin:0}
+.qx-hint{display:flex;align-items:center;gap:12px;padding:16px}.qx-hint svg{flex:none;width:26px;height:26px;color:var(--accent)}.qx-hint p{margin:0;color:var(--mute)}
+.qx-empty{margin:0;padding:28px 16px;text-align:center;color:var(--mute)}
+
+/* --- public contact: same container --- */
+.cpage{padding-top:0;padding-bottom:120px;display:grid;gap:14px;max-width:var(--wrap)}
+.cpage .quick,.cpage .branch,.cpage .wa-cta{border-radius:var(--r)}
+@media(min-width:960px){.site:not(.appshell) .cpage{padding-inline:var(--gut);padding-top:0;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px}}
+.site:not(.appshell) .page{padding-top:12px}
+@media(min-width:1000px){.site:not(.appshell) .page{max-width:var(--wrap);padding-inline:var(--gut)}}
+.site:not(.appshell) .page:not(.one){padding-top:8px}

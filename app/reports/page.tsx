@@ -1,7 +1,8 @@
 'use client';
 import { useRef, useState } from 'react';
 import { db, run, values, useData, money, all, total, cairoDay } from '@/lib/db';
-import { Loader } from '@/components/ui';
+import { Loader, PageHero } from '@/components/ui';
+import { LuChartColumn } from 'react-icons/lu';
 import { TrendChart, Legend, HBars, compact, type Series } from '@/components/charts';
 import { bucket } from '@/lib/analytics';
 const MONEY: Series[] = [{ name: 'الإيراد', color: '#7cc0ea' }, { name: 'الربح', color: '#05649c' }];
@@ -20,7 +21,7 @@ export default function Reports() {
   const csv = () => { const safe = (v:any) => '"' + (typeof v==='string' && /^[=+\-@]/.test(v) ? "'" : '') + String(v).replace(/"/g,'""') + '"';
     const rows = [['الإيصال','الجهاز','التاريخ','الإيراد','التكلفة','الربح','نصيبي','المحل'], ...list.map((x:any)=>[x.repair_tickets.ref, x.repair_tickets.brand+' '+x.repair_tickets.model, cairoDay(x.finalized_at), x.revenue, x.direct_cost, x.profit, x.technician_share, x.shop_share])];
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(safe).join(',')).join('\n')],{type:'text/csv'})); a.download = `report-${from}-${to}.csv`; a.click(); };
-  return <div className="rpt cq"><h1>التقارير والحسابات</h1>
+  return <div className="rpt cq"><PageHero plain icon={LuChartColumn} title="التقارير والحسابات" sub="اختار الفترة وشوف الإيراد والربح."/>
     <section><form className="rpt-filter" onSubmit={e=>e.preventDefault()}><label>من<input type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label><label>إلى<input type="date" value={to} onChange={e=>setTo(e.target.value)}/></label><button type="button" onClick={csv}>تحميل كشف الحسابات</button></form></section>
     <div className="grid">{stats.map(([n,v]:any) => <section key={n}>{n}<h2><bdi>{money(v)}</bdi></h2></section>)}<section>أجهزة مفوترة<h2>{list.length}</h2></section></div>
     <div className="panels"><section className="panel span2"><h3>الإيراد والربح في الفترة</h3><Legend series={MONEY}/>

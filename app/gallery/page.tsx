@@ -1,8 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { LuEye, LuEyeOff, LuImageOff, LuPencil, LuX, LuCamera } from 'react-icons/lu';
-import { Loader } from '@/components/ui';
+import { LuEye, LuEyeOff, LuImageOff, LuPencil, LuX, LuCamera, LuImages } from 'react-icons/lu';
+import { Loader, PageHero } from '@/components/ui';
 import BeforeAfterEditor from '@/components/BeforeAfterEditor';
 import { db, AR, useData, num, run } from '@/lib/db';
 import { cld, canUpload } from '@/lib/cloud';
@@ -25,8 +25,7 @@ export default function GalleryAdmin() {
   const count: Record<Tab, number> = { shown: shown.length, todo: todo.length, ready: readyPub.length, all: rows.length };
 
   return <div className="gal-admin">
-    <section className="ga-hero"><div><small>اللي العملاء شايفينه</small><b>{shown.length}</b><span>شغل معروض في «قبل وبعد»</span></div>
-      <Link href="/?tab=work" target="_blank" className="ga-live"><LuEye aria-hidden="true" />شوف صفحة العملاء</Link></section>
+    <PageHero plain icon={LuImages} title="قبل وبعد" sub="اللي العملاء شايفينه في صفحة الشغل."><span className="phero-stat"><b>{shown.length}</b>معروض</span><Link href="/?tab=work" target="_blank" className="ga-live"><LuEye aria-hidden="true" />شوف صفحة العملاء</Link></PageHero>
     {readyPub.length > 0 && <button type="button" className="tab ga-nudge" onClick={() => setTab('ready')}><b>{readyPub.length}</b> جهاز صوره جاهزة ومحتاج بس تضغط «اعرضه». <u>افتحهم</u></button>}
     <div className="seg" role="group" aria-label="التصفية">{TABS.map(([k, n]) => <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)}>{n} <em>{count[k]}</em></button>)}</div>
     <input className="search" placeholder="ابحث برقم الإيصال أو الموديل" value={q} onChange={e => setQ(e.target.value)} />

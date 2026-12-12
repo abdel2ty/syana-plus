@@ -12,7 +12,7 @@ export function useVoice(lines: Line[], onLevel?: (l: number) => void) {
     stopRef.current();
     stopRef.current = playVoices({
       onCaption: c => { len.current = c ? c.text.length : 0; setCap(c); setChars(0); setEnding(false); },
-      onProgress: r => setChars(Math.floor(Math.min(1, r * 1.04) * len.current)),
+      onProgress: r => setChars(Math.round(Math.min(1, r) * len.current)),
       onLevel: l => { el.current?.style.setProperty('--lvl', l.toFixed(2)); lvl.current?.(l); },
       onEnd: () => { const f = !!lines[lines.length - 1]?.fade; setTimeout(() => setEnding(true), f ? 500 : 1900); setTimeout(() => { setCap(null); setEnding(false); }, f ? 1100 : 2400); },
     }, lines);

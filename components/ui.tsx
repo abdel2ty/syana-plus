@@ -17,8 +17,9 @@ export function Steps({status}:{status:string}) {
 }
 
 // One header for every public tab, so Queue / Work / Help feel like the same app as the 3D home.
-export function PageHero({ icon: Ic, title, sub, children }: { icon: React.ComponentType<any>; title: string; sub?: string; children?: React.ReactNode }) {
-  return <header className="phero" data-rv>
+export function PageHero({ icon: Ic, title, sub, children, plain = false }: { icon: React.ComponentType<any>; title: string; sub?: string; children?: React.ReactNode; plain?: boolean }) {
+  // plain: no scroll-reveal (the admin has no reveal observer, a hidden header would stay invisible)
+  return <header className="phero" {...(plain ? {} : { 'data-rv': '' })}>
     <span className="phero-ic"><Ic aria-hidden="true"/></span>
     <div className="phero-tx"><h1>{title}</h1>{sub && <p>{sub}</p>}</div>
     {children && <div className="phero-end">{children}</div>}

@@ -1,4 +1,6 @@
 'use client';
+import { LuClipboardPlus } from 'react-icons/lu';
+import { PageHero } from '@/components/ui';
 import { db, run, values } from '@/lib/db';
 const MAIN = [['phone','رقم الموبايل'],['full_name','اسم العميل'],['device','الجهاز (مثال: Samsung A52)'],['complaint','المشكلة']];
 const QUICK: Record<string,string[]> = { device: ['Samsung','iPhone','Oppo','Xiaomi','Realme'], complaint: ['الشاشة مكسورة','البطارية','مش بيشحن','مش بيفتح'] };
@@ -9,7 +11,7 @@ const fill = async (e:any) => { const i = e.target, form = i.form; i.value = dig
   const name = form.elements.namedItem('full_name'); if (data && !name.value) name.value = data.full_name; };
 const EXTRA = [['imei','IMEI'],['condition_in','حالة الجهاز'],['accessories','الملحقات']];
 export default function New() {
-  return <div className="cq"><h1>استلام جهاز</h1><form className="intake" onSubmit={async e => {
+  return <div className="cq new-page"><PageHero plain icon={LuClipboardPlus} title="استلام جهاز" sub="بيانات العميل والجهاز والعطل، وبيتسجل في ثواني."/><form className="intake" onSubmit={async e => {
     const { full_name, phone, device, ...rest } = values(e);
     const [brand, ...model] = device.trim().split(/\s+/);
     const ticket = { ...rest, brand, model: model.join(' '), public_work: 'صيانة' };

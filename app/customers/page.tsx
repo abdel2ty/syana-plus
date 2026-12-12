@@ -2,12 +2,13 @@
 import Link from 'next/link';
 import { useState } from 'react';
 import { useData, money, all, total, wa, cairoDay, AR, num } from '@/lib/db';
-import { Loader } from '@/components/ui';
+import { Loader, PageHero } from '@/components/ui';
+import { LuUsers } from 'react-icons/lu';
 export default function Customers() {
   const [q,setQ] = useState('');
   const [rows] = useData(() => all('customers','*,repair_tickets(id,ref,brand,model,status,received_at,invoices(revenue),payments(amount))'));
   if (!rows) return <Loader/>;
-  return <div className="cust-page cq"><h1>العملاء ({rows.length})</h1><form className="cust-search" onSubmit={e=>e.preventDefault()}><input type="search" placeholder="بحث بالاسم أو الموبايل" onChange={e=>setQ(e.target.value)}/></form>
+  return <div className="cust-page cq"><PageHero plain icon={LuUsers} title="العملاء" sub={rows.length + ' عميل'}/><form className="cust-search" onSubmit={e=>e.preventDefault()}><input type="search" placeholder="بحث بالاسم أو الموبايل" onChange={e=>setQ(e.target.value)}/></form>
     <div className="cust-grid">{rows.filter((c:any)=>(c.full_name+' '+c.phone).includes(q)).map((c:any) => {
       const tickets = c.repair_tickets, billed = tickets.filter((t:any)=>[].concat(t.invoices||[]).length);
       const spent = total(billed.flatMap((t:any)=>[].concat(t.invoices)),'revenue'), due = spent - total(billed.flatMap((t:any)=>t.payments),'amount');

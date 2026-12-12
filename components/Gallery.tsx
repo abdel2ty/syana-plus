@@ -8,7 +8,8 @@ import { useVoice, Caption } from './useVoice';
 import { Loader, PageHero } from './ui';
 
 const steps = (w?: string | null) => (w || '').split(/[،,+\n/]+/).map(s => s.trim()).filter(Boolean);
-const PER = 5;
+const PER = 20;   // a page holds a full block of rows at 2, 4 or 5 cards across
+const SHOW = 3;   // checklist chips on a card; the full list is in the detail view
 const day = (d: string) => when(d).split('،')[0];
 
 // "قبل وبعد": real jobs from the shop. The sliding beam reveals the repaired device over the photo of how it arrived.
@@ -92,9 +93,9 @@ export default function Gallery({ active }: { active: boolean }) {
     <div className="ba-list">{rows.slice(at * PER, at * PER + PER).map((r, k) => { const n = at * PER + k; return <article key={r.id} className="ba-stage">
       <div className="ba-frame"><Compare before={r.before_url} after={r.after_url} device={r.device} /></div>
       <div className="ba-rep">
-        <div className="ba-rh"><h2><bdi>{r.device}</bdi></h2><button type="button" className="ba-open" onClick={e => openAt(n, e.currentTarget)} aria-label={'افتح ' + r.device + ' بالتفصيل'}><LuMaximize2 aria-hidden="true" />بالتفصيل</button></div>
+        <div className="ba-rh"><h2><bdi>{r.device}</bdi></h2><button type="button" className="ba-open" onClick={e => openAt(n, e.currentTarget)} aria-label={'افتح ' + r.device + ' بالتفصيل'}><LuMaximize2 aria-hidden="true" /><span>بالتفصيل</span></button></div>
         <small className="ba-when"><LuCalendarDays aria-hidden="true" />اتسلّم {day(r.done_at)}</small>
-        {steps(r.work).length > 0 && <ul className="ba-done">{steps(r.work).map(t => <li key={t}><LuCircleCheck aria-hidden="true" />{t}</li>)}</ul>}
+        {steps(r.work).length > 0 && <ul className="ba-done">{steps(r.work).slice(0, SHOW).map(t => <li key={t}><LuCircleCheck aria-hidden="true" />{t}</li>)}{steps(r.work).length > SHOW && <li className="more">+{steps(r.work).length - SHOW}</li>}</ul>}
       </div></article>; })}</div>
     {pages > 1 && <nav className="ba-pager" aria-label="صفحات قبل وبعد">
       <button type="button" className="pl-step" disabled={at === 0} onClick={() => goPage(at - 1)} aria-label="الصفحة اللي قبلها"><LuChevronRight aria-hidden="true" /></button>

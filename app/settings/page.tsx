@@ -1,7 +1,8 @@
 'use client';
 import { useState } from 'react';
 import { db, run, values, useData, when } from '@/lib/db';
-import { Loader } from '@/components/ui';
+import { Loader, PageHero } from '@/components/ui';
+import { LuSlidersHorizontal } from 'react-icons/lu';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
 const pctText = (n: number) => String(r2(n));
@@ -36,7 +37,7 @@ function ProfitSplit() {
 export default function Settings() {
   const [s, reload] = useData(() => db.from('shop_settings').select('*').single());
   if (!s) return <Loader/>;
-  return <div className="set-page cq"><h1>الإعدادات</h1><div className="set-grid">
+  return <div className="set-page cq"><PageHero plain icon={LuSlidersHorizontal} title="الإعدادات" sub="نسبة الربح وبيانات التواصل."/><div className="set-grid">
     <ProfitSplit/>
     <section><h3>بيانات التواصل</h3><form className="fields" onSubmit={async e => { const v = values(e);
       if (await run(db.from('shop_settings').update({ contact_name: v.name.trim(), whatsapp: v.phone.replace(/[\s-]/g, '') }).eq('id', true).select().single())) reload(); }}>

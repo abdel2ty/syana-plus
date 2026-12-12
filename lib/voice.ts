@@ -5,20 +5,47 @@ export type Pref = 'on' | 'off' | null;
 export const getPref = (): Pref => { try { const v = localStorage.getItem(KEY); return v === 'on' || v === 'off' ? v : null; } catch { return null; } };
 export const setPref = (p: 'on' | 'off') => { try { localStorage.setItem(KEY, p); p === 'off' ? localStorage.setItem('mute', '1') : localStorage.removeItem('mute'); } catch {} };
 
+/** One spoken piece of a caption: `text` is said between seconds t[0] and t[1] of the audio file (measured from the file itself). */
+export interface Cue { t: [number, number]; text: string }
 export interface Part { who: number; text: string; from: number; to: number; sync?: [number, number][] }
+// Characters that take no time to say: vowel marks and the tatweel stretch. Digits are read out as whole words ("15" is "خمستاشر"), so they weigh more.
+const weight = (c: string) => /[\u064B-\u0652\u0640]/.test(c) ? 0 : /\d/.test(c) ? 3.5 : /[\s،,.؟?!:]/.test(c) ? 0.4 : 1;
+/**
+ * Turns the spoken pieces into a time -> "how much of the text is visible" map.
+ * Inside a piece the text follows the voice word by word; between pieces (the pauses) it holds still,
+ * so the first letter of the next sentence never shows before the voice starts it.
+ */
+export function syncFrom(text: string, cues: Cue[]): [number, number][] {
+  const m: [number, number][] = [[0, 0]]; let at = 0;
+  for (const c of cues) {
+    const i = text.indexOf(c.text, at); if (i < 0) continue;            // a piece that doesn't match the text is skipped, never breaks the caption
+    const [a, b] = c.t, w = [...c.text].map(weight), sum = w.reduce((x, y) => x + y, 0) || 1;
+    m.push([a, i / text.length]);
+    let acc = 0;
+    for (let k = 0; k < w.length; k++) { acc += w[k]; if (k === w.length - 1 || /\s/.test(c.text[k + 1] ?? ' ')) m.push([a + (b - a) * (acc / sum), (i + k + 1) / text.length]); }
+    m.push([b, (i + c.text.length) / text.length]); at = i + c.text.length;
+  }
+  return m.sort((x, y) => x[0] - y[0]);
+}
+const said = (who: number, text: string, cues: Cue[], from = 0, to = 999): Part => ({ who, text, from, to, sync: syncFrom(text, cues) });
 export interface Line { src: string; parts: Part[]; fade?: number }
 /** The phone lab: file 1 holds two voices (the second starts at 7.85 s), file 2 is the second voice again. */
 export const LAB: Line[] = [
   { src: '/sfx/v12.mp3', parts: [
-    { who: 0, text: 'أنا مبقولش الشغل وحش يا سطا، حاااامد. لو أي حد في مصر هيعمل الشغل ده، بصراحة مش هياخد أكتر من 15 ألف جنيه.', from: 0, to: 7.85 },
-    { who: 1, text: 'وأنا مش أي صنايعي في مصر.', from: 7.85, to: 999 }] },
-  { src: '/sfx/v3.mp3', parts: [{ who: 1, text: 'تقريبًا كده اللي دلّك على رضوان البرنس نسي يدلّك على سعره.', from: 0, to: 999 }] },
+    said(0, 'أنا مبقولش الشغل وحش يا سطا، حاااامد. لو أي حد في مصر هيعمل الشغل ده، بصراحة مش هياخد أكتر من 15 ألف جنيه.', [
+      { t: [0.58, 2.71], text: 'أنا مبقولش الشغل وحش يا سطا،' },
+      { t: [3.02, 3.82], text: 'حاااامد.' },
+      { t: [3.87, 5.12], text: 'لو أي حد في مصر هيعمل الشغل ده،' },
+      { t: [5.33, 7.76], text: 'بصراحة مش هياخد أكتر من 15 ألف جنيه.' }], 0, 7.85),
+    said(1, 'وأنا مش أي صنايعي في مصر.', [{ t: [7.99, 9.37], text: 'وأنا مش أي صنايعي في مصر.' }], 7.85)] },
+  { src: '/sfx/v3.mp3', parts: [said(1, 'تقريبًا كده اللي دلّك على رضوان البرنس نسي يدلّك على سعره.', [{ t: [0.11, 3.03], text: 'تقريبًا كده اللي دلّك على رضوان البرنس نسي يدلّك على سعره.' }])] },
 ];
-/** The before / after gallery: its own voice line (public/sfx/ba.mp3), the workshop speaking to the customer. */
+/** The before / after gallery: its own voice line (public/sfx/ba.mp3), the workshop speaking to the customer.
+ *  The file says the first half by 2.58 s, stays silent until 4.01 s, then says the rest: the text waits through that pause. */
 export const BEFORE_AFTER: Line[] = [
-  { src: '/sfx/ba.mp3', fade: 0.7, parts: [{ who: 1, text: 'دا شكل الحديدة بتاعتك وانت بتسلمهالي يا بيه، الظاهر إنك نسيت شكلها.', from: 0, to: 999,
-    // the text runs a little ahead of the voice: first half done by the pause at 3.4 s, rest typed through the last phrase
-    sync: [[0, 0], [3.1, 0.68], [3.75, 0.68], [5.6, 1]] }] },
+  { src: '/sfx/ba.mp3', fade: 0.7, parts: [said(1, 'دا شكل الحديدة بتاعتك وانت بتسلمهالي يا بيه، الظاهر إنك نسيت شكلها.', [
+    { t: [0.30, 2.58], text: 'دا شكل الحديدة بتاعتك وانت بتسلمهالي يا بيه،' },
+    { t: [4.01, 5.07], text: 'الظاهر إنك نسيت شكلها.' }])] },
 ];
 
 const ctx = (): AudioContext | null => {

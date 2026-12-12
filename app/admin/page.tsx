@@ -1,8 +1,8 @@
 'use client';
 import Link from 'next/link';
 import { useState } from 'react';
-import { LuClipboardPlus, LuWrench, LuPackage, LuUsers, LuChartColumn, LuMessageCircle, LuBanknote, LuTrendingUp, LuTrendingDown, LuSmartphone, LuHandCoins, LuTriangleAlert, LuMinus } from 'react-icons/lu';
-import { Loader } from '@/components/ui';
+import { LuLayoutDashboard, LuClipboardPlus, LuWrench, LuPackage, LuUsers, LuChartColumn, LuMessageCircle, LuBanknote, LuTrendingUp, LuTrendingDown, LuSmartphone, LuHandCoins, LuTriangleAlert, LuMinus } from 'react-icons/lu';
+import { Loader, PageHero } from '@/components/ui';
 import { TrendChart, Legend, Donut, HBars, compact, type Series } from '@/components/charts';
 import { money, useData, AR, total, all, cairoDay, num } from '@/lib/db';
 import { GROUPS, groupOf, NEXT } from '@/lib/stages';
@@ -51,7 +51,7 @@ export default function Dashboard() {
   const todo = [['/tickets?g=ready', ready, 'جاهز للتسليم', ready > 0], ['/tickets?g=check', deciding, 'محتاج فحص أو قرار', deciding > 0], ['/tickets?g=open', late.length, 'متأخر عن الموعد', late.length > 0], ['/parts', low.length, 'نواقص المخزن', low.length > 0]] as const;
 
   return <div className="dash">
-    <div className="dash-head"><h1>اللوحة</h1><Link href="/tickets/new" className="btn big"><LuClipboardPlus aria-hidden="true"/>استلام جهاز جديد</Link></div>
+    <PageHero plain icon={LuLayoutDashboard} title="اللوحة" sub={open.length ? open.length + ' جهاز مفتوح دلوقتي' : 'مفيش أجهزة مفتوحة'}><Link href="/tickets/new" className="btn"><LuClipboardPlus aria-hidden="true"/>استلام جهاز جديد</Link></PageHero>
 
     <div className="todo">{todo.map(([h, n, l, hot]) => <Link key={l} href={h} className={hot ? 'hot' : ''}><b>{n}</b><span>{l}</span></Link>)}</div>
 
