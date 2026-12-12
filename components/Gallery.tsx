@@ -8,6 +8,7 @@ import { useVoice, Caption } from './useVoice';
 import { Loader, PageHero } from './ui';
 
 const steps = (w?: string | null) => (w || '').split(/[،,+\n/]+/).map(s => s.trim()).filter(Boolean);
+const PER = 5;
 const day = (d: string) => when(d).split('،')[0];
 
 // "قبل وبعد": real jobs from the shop. The sliding beam reveals the repaired device over the photo of how it arrived.
@@ -66,7 +67,7 @@ function Viewer({ rows, start, origin, onClose }: { rows: any[]; start: number; 
 
 export default function Gallery({ active }: { active: boolean }) {
   const [rows, setRows] = useState<any[] | null>(null), [failed, setFailed] = useState(false), [has, setHas] = useState(false), [snd, setSnd] = useState(false);
-  const [view, setView] = useState<{ i: number; x: string; y: string } | null>(null);
+  const [view, setView] = useState<{ i: number; x: string; y: string } | null>(null), [page, setPage] = useState(0), top = useRef<HTMLDivElement>(null);
   const voice = useVoice(BEFORE_AFTER), played = useRef(false);
   useEffect(() => {
     db.rpc('public_gallery').then(({ data, error }) => { if (error) setFailed(true); else setRows(data || []); });
@@ -78,21 +79,27 @@ export default function Gallery({ active }: { active: boolean }) {
   useEffect(() => { if (!active || view) voice.stop(); }, [active, view]);
   const toggle = () => { if (snd) { voice.stop(); setPref('off'); setSnd(false); } else { setPref('on'); unlock(); setSnd(true); voice.play(); } };
   const openAt = (i: number, el: HTMLElement) => { const b = el.getBoundingClientRect(); setView({ i, x: b.left + b.width / 2 + 'px', y: b.top + b.height / 2 + 'px' }); };
+  const pages = Math.max(1, Math.ceil((rows?.length || 0) / PER)), at = Math.min(page, pages - 1);
+  const goPage = (n: number) => { setPage(n); voice.stop(); requestAnimationFrame(() => top.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })); };
   if (!rows) return failed ? <p role="alert" className="fail">مقدرناش نحمّل الشغل، جرّب تاني بعد شوية.</p> : <Loader />;
-  return <div className="ba">
+  return <div className="ba" ref={top}>
     <PageHero icon={LuImages} title="قبل وبعد" sub="شغل حقيقي طلع من عندنا. حرّك الخط وشوف الفرق بنفسك.">
       {rows.length > 0 && <span className="phero-stat"><b>{rows.length}</b>جهاز اتصلح</span>}
       {has && <button type="button" className="ba-snd" onClick={toggle} aria-pressed={snd} aria-label={snd ? 'اقفل الصوت' : 'شغّل الصوت'}>{snd ? <LuVolume2 aria-hidden="true" /> : <LuVolumeX aria-hidden="true" />}</button>}
     </PageHero>
     <Caption v={voice} className="ba-cap" />
     {!rows.length && <p className="ba-empty">لسه مفيش شغل معروض. هنضيف هنا أول ما نخلّص.</p>}
-    <div className="ba-list">{rows.map((r, n) => <article key={r.id} className="ba-stage">
+    <div className="ba-list">{rows.slice(at * PER, at * PER + PER).map((r, k) => { const n = at * PER + k; return <article key={r.id} className="ba-stage">
       <div className="ba-frame"><Compare before={r.before_url} after={r.after_url} device={r.device} /></div>
       <div className="ba-rep">
         <div className="ba-rh"><h2><bdi>{r.device}</bdi></h2><button type="button" className="ba-open" onClick={e => openAt(n, e.currentTarget)} aria-label={'افتح ' + r.device + ' بالتفصيل'}><LuMaximize2 aria-hidden="true" />بالتفصيل</button></div>
         <small className="ba-when"><LuCalendarDays aria-hidden="true" />اتسلّم {day(r.done_at)}</small>
         {steps(r.work).length > 0 && <ul className="ba-done">{steps(r.work).map(t => <li key={t}><LuCircleCheck aria-hidden="true" />{t}</li>)}</ul>}
-      </div></article>)}</div>
+      </div></article>; })}</div>
+    {pages > 1 && <nav className="ba-pager" aria-label="صفحات قبل وبعد">
+      <button type="button" className="pl-step" disabled={at === 0} onClick={() => goPage(at - 1)} aria-label="الصفحة اللي قبلها"><LuChevronRight aria-hidden="true" /></button>
+      {Array.from({ length: pages }, (_, n) => <button key={n} type="button" className="ba-pg" aria-current={n === at ? 'page' : undefined} onClick={() => goPage(n)} aria-label={'صفحة ' + (n + 1)}>{n + 1}</button>)}
+      <button type="button" className="pl-step" disabled={at === pages - 1} onClick={() => goPage(at + 1)} aria-label="الصفحة اللي بعدها"><LuChevronLeft aria-hidden="true" /></button></nav>}
     {view && <Viewer rows={rows} start={view.i} origin={{ x: view.x, y: view.y }} onClose={() => setView(null)} />}
   </div>;
 }

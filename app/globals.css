@@ -1064,3 +1064,16 @@ section.tk2{background:none;border:0;box-shadow:none;border-radius:0}
 .app.appshell{min-height:0}
 .site.appshell{padding-bottom:0}
 }
+
+/* before / after cards: no borders at all */
+.ba-stage{border:0}
+.ba-frame{box-shadow:none}
+.ba-rep{border-top:0;margin-top:0}
+.ba-img{box-shadow:none}
+.ba-pager{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;margin:20px 0 4px}
+.ba-pg{display:grid;place-items:center;min-width:40px;height:40px;min-height:0;padding:0 8px;margin:0;border:0;border-radius:50%!important;background:#fff;color:var(--deep);font:700 14px Cairo,sans-serif;cursor:pointer}
+.ba-pg[aria-current=page]{background:var(--accent);color:#fff}
+.ba-pager .pl-step{border:0}.ba-pager .pl-step:disabled{opacity:.4;cursor:default}
+/* nav labels never wrap or overlap: if the space is short, the end of the word turns into dots */
+.tabs button{min-width:0}
+.tabs .tab-t{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}

@@ -58,8 +58,8 @@ export default function Shell({children}:{children:React.ReactNode}) {
       <Link href="/admin" aria-label="اللوحة"><Logo/></Link><span className="grow"/>
       <button type="button" className="adm-tool" aria-label={mute?'تشغيل الصوت':'كتم الصوت'} onClick={toggleMute}><MuteIcon aria-hidden="true"/></button>
       <div className="tabs" ref={tabsRef} role="navigation" aria-label="القائمة الرئيسية"><i className="tab-ind" aria-hidden="true" style={{ width: ind.w, transform: `translateX(${ind.x}px)` }}/>
-        {tabs.map(([h,t,Ic]) => <button type="button" className="tab" key={h} aria-current={isOn(h)} onClick={() => router.push(h)}><Ic aria-hidden="true"/>{t}</button>)}
-        <button type="button" className="tab" aria-current={moreOn} onClick={() => setSheet(true)}><LuEllipsis aria-hidden="true"/>المزيد</button>
+        {tabs.map(([h,t,Ic]) => <button type="button" className="tab" key={h} aria-current={isOn(h)} onClick={() => router.push(h)}><Ic aria-hidden="true"/><span className="tab-t">{t}</span></button>)}
+        <button type="button" className="tab" aria-current={moreOn} onClick={() => setSheet(true)}><LuEllipsis aria-hidden="true"/><span className="tab-t">المزيد</span></button>
       </div>
     </header>
     <Decisions/>
