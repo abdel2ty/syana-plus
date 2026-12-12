@@ -8,12 +8,8 @@ import { sound } from '@/lib/fx';
 import Contact from './Contact';
 import Logo from './Logo';
 import { Loader } from './ui';
-// Admin = a phone app on every screen: app bar on top, floating dock at the bottom, everything else in the launcher sheet.
-const dockL = [['/admin','اللوحة',LuLayoutDashboard],['/tickets','الأجهزة',LuWrench]] as const;
-const dockR = [['/gallery','قبل وبعد',LuImages]] as const;
+// Admin uses the same navigation as the customer page; extra pages live in the launcher sheet.
 const more = [['/parts','المخزن',LuPackage],['/customers','العملاء',LuUsers],['/reports','التقارير',LuChartColumn],['/settings','الإعدادات',LuSlidersHorizontal]] as const;
-const TITLES: [string,string][] = [['/admin','اللوحة'],['/tickets/new','استلام جهاز'],['/tickets','الأجهزة'],['/gallery','قبل وبعد'],['/parts','المخزن'],['/customers','العملاء'],['/reports','التقارير'],['/settings','الإعدادات']];
-const titleOf = (p:string) => p.startsWith('/tickets/') && p!=='/tickets/new' ? 'تفاصيل الجهاز' : TITLES.find(([h]) => h===p)?.[1] || 'صيانة بلس';
 const nested = (p:string) => p==='/tickets/new' || (p.startsWith('/tickets/') && p!=='/tickets/new');
 export default function Shell({children}:{children:React.ReactNode}) {
   const path = usePathname(), router = useRouter();
@@ -28,6 +24,9 @@ export default function Shell({children}:{children:React.ReactNode}) {
     const tap = (e:any) => { const el = e.target.closest('[data-snd],form button:not([type=button])'); if (el) sound(el.dataset.snd || 'tap'); };
     addEventListener('click', tap); return () => removeEventListener('click', tap); }, []);
   useEffect(() => { if (!open) db.auth.getSession().then(({data}) => data.session ? setOk(true) : router.replace('/login')); }, [path]);
+  const tabsRef = useRef<HTMLElement>(null), [ind,setInd] = useState({x:0,w:0});
+  useEffect(() => { const fit = () => { const b = tabsRef.current?.querySelector<HTMLElement>('[aria-current=true]'); setInd(b ? {x:b.offsetLeft,w:b.offsetWidth} : {x:0,w:0}); };
+    fit(); addEventListener('resize',fit); (document as any).fonts?.ready.then(fit); return () => removeEventListener('resize',fit); }, [path, ok, splash]);
   const pend = useRef<(() => void) | null>(null);
   useEffect(() => { pend.current?.(); pend.current = null; }, [path]);
   useEffect(() => {
@@ -52,21 +51,18 @@ export default function Shell({children}:{children:React.ReactNode}) {
   const moreOn = more.some(([h]) => path===h);
   const toggleMute = () => { mute ? localStorage.removeItem('mute') : localStorage.setItem('mute','1'); setMute(!mute); };
   const out = async () => { await db.auth.signOut(); location.href='/login'; };
-  const dk = ([h,t,Ic]:readonly [string,string,any]) => <Link key={h} href={h} className={'tab dk'+(isOn(h)?' on':'')} aria-current={isOn(h)?'page':undefined}><Ic aria-hidden="true"/><span>{t}</span></Link>;
-  return <div className="app appshell">
-    <header className="abar"><div className="abar-in">
-      {nested(path) ? <button type="button" className="tab abar-back" aria-label="رجوع" onClick={() => router.back()}><LuChevronRight aria-hidden="true"/></button>
-        : <Link href="/admin" className="abar-logo" aria-label="اللوحة"><Logo/></Link>}
-      <div className="abar-t"><small>{new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',timeZone:'Africa/Cairo'})}</small><b>{titleOf(path)}</b></div>
-      <button type="button" className="tab abar-ic" aria-label={mute?'تشغيل الصوت':'كتم الصوت'} onClick={toggleMute}><MuteIcon aria-hidden="true"/></button>
-    </div></header>
+  const tabs = [['/admin','اللوحة',LuLayoutDashboard],['/tickets','الأجهزة',LuWrench],['/tickets/new','استلام',LuClipboardPlus],['/gallery','قبل وبعد',LuImages]] as const;
+  return <div className="app appshell site">
+    <header className="topbar">
+      {nested(path) && <button type="button" className="adm-tool" aria-label="رجوع" onClick={() => router.back()}><LuChevronRight aria-hidden="true"/></button>}
+      <Link href="/admin" aria-label="اللوحة"><Logo/></Link><span className="grow"/>
+      <button type="button" className="adm-tool" aria-label={mute?'تشغيل الصوت':'كتم الصوت'} onClick={toggleMute}><MuteIcon aria-hidden="true"/></button>
+      <nav className="tabs" ref={tabsRef} aria-label="القائمة الرئيسية"><i className="tab-ind" aria-hidden="true" style={{ width: ind.w, transform: `translateX(${ind.x}px)` }}/>
+        {tabs.map(([h,t,Ic]) => <button type="button" className="tab" key={h} aria-current={isOn(h)} onClick={() => router.push(h)}><Ic aria-hidden="true"/>{t}</button>)}
+        <button type="button" className="tab" aria-current={moreOn} onClick={() => setSheet(true)}><LuEllipsis aria-hidden="true"/>المزيد</button>
+      </nav>
+    </header>
     <main key={path}>{children}</main>
-    <nav className="dock" aria-label="القائمة الرئيسية"><div className="dock-in">
-      {dockL.map(dk)}
-      <Link href="/tickets/new" className="tab dk fab" aria-label="استلام جهاز جديد"><LuClipboardPlus aria-hidden="true"/></Link>
-      {dockR.map(dk)}
-      <button type="button" className={'tab dk'+(moreOn?' on':'')} onClick={() => setSheet(true)}><LuEllipsis aria-hidden="true"/><span>المزيد</span></button>
-    </div></nav>
     {sheet && <div className="sheet" onClick={() => setSheet(false)}><div className="sheet-in launch" onClick={e => e.stopPropagation()}>
       <i className="grab" aria-hidden="true"/>
       <div className="launch-grid">

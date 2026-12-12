@@ -28,7 +28,6 @@ export default function GalleryAdmin() {
     <section className="ga-hero"><div><small>اللي العملاء شايفينه</small><b>{shown.length}</b><span>شغل معروض في «قبل وبعد»</span></div>
       <Link href="/?tab=work" target="_blank" className="ga-live"><LuEye aria-hidden="true" />شوف صفحة العملاء</Link></section>
     {readyPub.length > 0 && <button type="button" className="tab ga-nudge" onClick={() => setTab('ready')}><b>{readyPub.length}</b> جهاز صوره جاهزة ومحتاج بس تضغط «اعرضه». <u>افتحهم</u></button>}
-    {!canUpload && <p className="ga-tip">لتصوير ورفع الصور من الموبايل مباشرة، فعّل رفع Cloudinary من ملف <bdi dir="ltr">.env.local</bdi> (الخطوات في README). لحد ما تعمل كده تقدر تلصق لينك الصورة.</p>}
     <div className="seg" role="group" aria-label="التصفية">{TABS.map(([k, n]) => <button key={k} type="button" aria-pressed={tab === k} onClick={() => setTab(k)}>{n} <em>{count[k]}</em></button>)}</div>
     <input className="search" placeholder="ابحث برقم الإيصال أو الموديل" value={q} onChange={e => setQ(e.target.value)} />
     <div className="ga-list">{list.map((r: any) => { const c = groupOf(r.status)?.color, ok = has(r);

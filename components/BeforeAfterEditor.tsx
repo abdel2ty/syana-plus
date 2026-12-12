@@ -14,7 +14,7 @@ function Slot({ label, url, set }: { label: string; url: string; set: (u: string
     try { set(await uploadPhoto(f)); setBad(false); } catch { toast('الرفع فشل، جرّب تاني أو حط لينك', false); }
     setBusy(false); if (file.current) file.current.value = '';
   };
-  const paste = async () => { try { const t = (await navigator.clipboard.readText()).trim(); if (okUrl(t)) { set(t); setBad(false); } else toast('اللي في الحافظة مش لينك https', false); } catch { toast('المتصفح منع اللصق، اكتب اللينك بإيدك', false); } };
+  const paste = async () => { try { const t = (await navigator.clipboard.readText()).trim(); if (okUrl(t)) { set(t); setBad(false); } else toast('اللي في الحافظة مش لينك صورة', false); } catch { toast('المتصفح منع اللصق، اكتب اللينك بإيدك', false); } };
   return <div className="ba-slot">
     <div className={'ba-drop' + (url && !bad ? ' has' : '')}>
       {url && !bad ? <img src={cld(url, 400)} alt={label} onError={() => setBad(true)} /> : <span className="ba-ph"><LuImagePlus aria-hidden="true" />{bad ? 'اللينك مش بيفتح' : 'مفيش صورة'}</span>}
@@ -37,7 +37,7 @@ export default function BeforeAfterEditor({ t, onSaved }: { t: any; onSaved?: ()
   const both = okUrl(b) && okUrl(a);
   const save = async () => {
     const bb = b.trim(), aa = a.trim();
-    if ((bb && !okUrl(bb)) || (aa && !okUrl(aa))) return toast('اللينك لازم يبدأ بـ https', false);
+    if ((bb && !okUrl(bb)) || (aa && !okUrl(aa))) return toast('اللينك ده مش صحيح', false);
     if (show && (!bb || !aa)) return toast('عشان يظهر للعملاء لازم صورة قبل وصورة بعد', false);
     setBusy(true);
     const ok = await run(db.from('repair_tickets').update({ photo_before: bb || null, photo_after: aa || null, work_done: w.trim() || null, show_in_gallery: show }).eq('id', t.id));

@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import { db, run, values, useData, money, when } from '@/lib/db';
+import { db, run, values, useData, when } from '@/lib/db';
 import { Loader } from '@/components/ui';
 
 const r2 = (n: number) => Math.round(n * 100) / 100;
@@ -9,36 +9,25 @@ const pctText = (n: number) => String(r2(n));
 // نسبة المحل من الربح (الربح = الإيراد - التكلفة المباشرة). تظهر للمالك فقط.
 function ProfitSplit() {
   const [rules, reload] = useData(() => db.from('profit_sharing_rules').select('*').order('created_at', { ascending: false }));
-  const [input, setInput] = useState<string | null>(null);
+  const [input, setInput] = useState<number | null>(null);
   const [applyOpen, setApplyOpen] = useState(false);
-  const [sample, setSample] = useState('1000');
   if (!rules?.length) return null;
 
   const current = r2(100 - Number(rules[0].technician_pct));
-  const value = input ?? pctText(current);
-  const shopPct = Number(value);
-  const valid = value.trim() !== '' && Number.isFinite(shopPct) && shopPct >= 0 && shopPct <= 100;
-  const profit = Math.max(Number(sample) || 0, 0);
-  const shopCut = valid ? r2(profit * shopPct / 100) : 0;
+  const shopPct = input ?? current;
 
   return <section><h3>نسبة المحل من الربح</h3>
-    <p>المحل دلوقتي بياخد <b>{pctText(current)}%</b> من ربح كل جهاز، ونصيبي <b>{pctText(100 - current)}%</b>.
-      <br/><small>الربح = الإيراد − تكلفة القطع والمصاريف المباشرة للجهاز. الفاتورة بتحسب النسبة لوحدها.</small></p>
-    <form className="fields" onSubmit={async e => {
+    <form className="pct" onSubmit={async e => {
       e.preventDefault();
-      if (!valid) return;
       if (await run(db.rpc('set_profit_split', { p_shop_pct: shopPct, p_apply_open: applyOpen }))) { setInput(null); setApplyOpen(false); reload(); } }}>
-      <label>نسبة المحل %<input type="number" inputMode="decimal" min="0" max="100" step="0.01" dir="ltr" value={value} onChange={e => setInput(e.target.value)} required/></label>
-      <label>مثال: ربح جهاز بالجنيه<input type="number" inputMode="decimal" min="0" step="0.01" dir="ltr" value={sample} onChange={e => setSample(e.target.value)}/></label>
-      <p style={{ gridColumn: '1/-1', margin: 0 }}>{valid
-        ? <>من ربح {money(profit)}: المحل <b>{money(shopCut)}</b> | نصيبي <b>{money(profit - shopCut)}</b></>
-        : 'اكتب نسبة بين 0 و 100'}</p>
+      <div className="pct-two"><span>المحل<b>{pctText(shopPct)}%</b></span><span>نصيبي<b>{pctText(100 - shopPct)}%</b></span></div>
+      <input type="range" min="0" max="100" step="1" value={shopPct} aria-label="نسبة المحل من الربح" onChange={e => setInput(Number(e.target.value))}/>
       <label style={{ gridColumn: '1/-1', flexDirection: 'row', alignItems: 'center', gap: 8 }}>
         <input type="checkbox" checked={applyOpen} onChange={e => setApplyOpen(e.target.checked)} style={{ minHeight: 0 }}/>
         طبّق النسبة الجديدة على الأجهزة المفتوحة اللي لسه معملتلهاش فاتورة
       </label>
-      <small style={{ gridColumn: '1/-1' }}>من غير الاختيار ده النسبة الجديدة هتمشي على الأجهزة اللي هتستلمها من دلوقتي. الفواتير القديمة مش بتتغير.</small>
-      <button disabled={!valid || shopPct === current && !applyOpen}>حفظ النسبة</button></form>
+      <small>من غير الاختيار ده النسبة الجديدة هتمشي على الأجهزة اللي هتستلمها من دلوقتي. الفواتير القديمة مش بتتغير.</small>
+      <button disabled={shopPct === current && !applyOpen}>حفظ النسبة</button></form>
     {rules.length > 1 && <><h3>سجل التغييرات</h3>
       {rules.map((r: any) => <div className="row" key={r.id}><span>{when(r.created_at)}</span><span>المحل {pctText(100 - Number(r.technician_pct))}%</span><span>نصيبي {pctText(Number(r.technician_pct))}%</span></div>)}</>}
   </section>;
