@@ -1077,3 +1077,8 @@ section.tk2{background:none;border:0;box-shadow:none;border-radius:0}
 /* nav labels never wrap or overlap: if the space is short, the end of the word turns into dots */
 .tabs button{min-width:0}
 .tabs .tab-t{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* before / after cards: no top strip, tighter corners */
+.ba-stage::before{content:none}
+.ba-stage{padding:10px;border-radius:10px}
+.ba-frame,.ba-img,.ba-img.fit{border-radius:6px}
