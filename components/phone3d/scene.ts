@@ -34,7 +34,7 @@ function rrShape(w: number, h: number, r: number) {
 
 interface PartRT { def: PartDef; layer: THREE.Group; main?: LineMaterial; faint?: LineMaterial; fills: THREE.Mesh[]; k: number }
 interface Pose { tx: number; ty: number; tz: number; az: number; el: number; dist: number }
-export interface SceneOpts { mode: 'mat' | 'stand'; reduced?: boolean; onSelect?: (id: string | null) => void; onFrame?: () => void; onClosed?: () => void; onAuto?: (on: boolean) => void }
+export interface SceneOpts { mode: 'mat' | 'stand'; reduced?: boolean; onSelect?: (id: string | null) => void; onFrame?: () => void; onClosed?: () => void; onAuto?: (on: boolean) => void; onOpened?: () => void }
 
 export class PhoneScene {
   private renderer: THREE.WebGLRenderer;
@@ -62,7 +62,7 @@ export class PhoneScene {
   private t = 0; private dir = 1; private time = 0; private opened = false; private closing = 0; private closedFired = false;
   private interacted = false; private tw: { from: Pose; to: Pose; t: number; dur: number } | null = null; private pendingFocus: string | null = null;
   private matDist = 20; private homeDist = 20; private firstExplode = FIRST_EXPLODE;
-  private raf = 0; private last = 0; private running = false; private disposed = false;
+  private level = 0; private levelTarget = 0; private raf = 0; private last = 0; private running = false; private disposed = false;
   private w = 1; private h = 1;
 
   constructor(private canvas: HTMLCanvasElement, private opts: SceneOpts) {
@@ -174,6 +174,7 @@ export class PhoneScene {
   // ---------------------------------------------------------------- public api
   start() { if (this.running || this.disposed) return; this.running = true; this.last = 0; this.raf = requestAnimationFrame(this.frame); }
   stop() { this.running = false; cancelAnimationFrame(this.raf); }
+  setLevel(l: number) { this.levelTarget = l; }
   setExplode(v: number) { v = clamp01(v); if (this.opts.mode === 'stand' && !this.opened) this.firstExplode = v; else this.explodeTarget = v; }
   setLayer(i: number, on: boolean) { this.layerOn[i] = on; this.layers[i].visible = on; if (!on && this.selected && this.parts.get(this.selected)?.def.layer === i) this.select(null); }
   setAuto(on: boolean) { if (this.controls) { this.controls.autoRotate = on && !this.opts.reduced; if (on) this.interacted = false; } }
@@ -244,7 +245,7 @@ export class PhoneScene {
     if (stand) {
       const dur = reduced ? 0.05 : 2.0;
       this.t = clamp01(this.t + (this.dir * dt) / dur);
-      if (this.dir > 0 && this.t >= 1 && !this.opened) { this.opened = true; this.interacted = false; if (this.controls) { this.setPose(this.homePose()); this.controls.enabled = true; this.controls.autoRotate = !reduced; this.opts.onAuto?.(!reduced); } this.explodeTarget = this.firstExplode; }
+      if (this.dir > 0 && this.t >= 1 && !this.opened) { this.opened = true; this.interacted = false; if (this.controls) { this.setPose(this.homePose()); this.controls.enabled = true; this.controls.autoRotate = !reduced; this.opts.onAuto?.(!reduced); } this.explodeTarget = this.firstExplode; this.opts.onOpened?.(); }
       if (this.dir < 0 && this.t <= 0 && !this.closedFired) { this.closedFired = true; this.opts.onClosed?.(); }
     }
     const t = this.t, e1 = ease(clamp01((t - 0.08) / 0.62)), em = clamp01((t - 0.45) / 0.35), eb = ease(clamp01((t - 0.25) / 0.6)), ef = clamp01((t - 0.7) / 0.3);
@@ -255,10 +256,11 @@ export class PhoneScene {
 
     // --- the mat sinks away, the floor scale fades in, the background deepens
     this.matG.visible = em < 0.999; this.matG.position.y = -em * 2; this.matMats.forEach(m => ((m as any).opacity = 1 - em)); if (this.matLine) this.matLine.opacity = 0.5 * (1 - em);
-    this.floor.visible = ef > 0.01; if (this.floorMat) this.floorMat.opacity = ef * 0.55;
+    this.floor.visible = ef > 0.01; if (this.floorMat) this.floorMat.opacity = ef * (0.55 + this.level * 0.45); this.floor.scale.setScalar(1 + this.level * 0.05);
     this.bg.copy(C_LIGHT).lerp(C_DEEP, eb); this.renderer.setClearColor(this.bg); this.fog.color.copy(this.bg);
     if (this.ringMat) { const k = (this.time % 2.2) / 2.2, s = 1 + k * 0.55; this.ring.visible = !stand && !reduced; this.ring.scale.set(s, s, 1); this.ringMat.opacity = (1 - k) * 0.65; this.ring.position.z = 0; }
 
+    this.level += (this.levelTarget - this.level) * (1 - Math.exp(-dt * 18));
     // --- explode
     this.explode += (this.explodeTarget - this.explode) * (1 - Math.exp(-dt * 6));
     if (Math.abs(this.explode - this.explodeTarget) < 0.0005) this.explode = this.explodeTarget;
@@ -270,7 +272,7 @@ export class PhoneScene {
     this.parts.forEach(p => {
       const on = this.selected === p.def.id, dim = !!this.selected && !on;
       p.k += ((on ? 1 : 0) - p.k) * (1 - Math.exp(-dt * 10));
-      if (p.main) { p.main.linewidth = (stand ? 1.5 : 1.8) + 1.7 * p.k; p.main.opacity = (dim ? 0.32 : 0.92) + (1 - (dim ? 0.32 : 0.92)) * p.k; }
+      if (p.main) { p.main.linewidth = (stand ? 1.5 : 1.8) + 1.7 * p.k + this.level * 0.9; p.main.opacity = (dim ? 0.32 : 0.92) + (1 - (dim ? 0.32 : 0.92)) * p.k; }
       if (p.faint) p.faint.opacity = (dim ? 0.1 : 0.32) + 0.4 * p.k;
       p.fills.forEach(f => ((f.material as THREE.MeshBasicMaterial).opacity = p.k * (0.1 + 0.05 * Math.sin(this.time * 4))));
     });

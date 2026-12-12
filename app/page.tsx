@@ -16,6 +16,7 @@ import { partMsg, quick, hello } from '@/lib/msgs';
 import Anatomy, { Tip } from '@/components/Anatomy';
 import Queue from '@/components/Queue';
 import Intro from '@/components/Intro';
+import { unlock } from '@/lib/voice';
 
 const STAGES = [['received','diagnosing'],['awaiting_approval','queued','awaiting_parts'],['in_progress'],['testing'],['ready']];
 const FAULTS: [string, string, string][] = [
@@ -46,7 +47,7 @@ export default function Home() {
   const ask = (text:string) => wa(shop.whatsapp, text);
   const [intro,setIntro] = useState(!entered);
   // The intro stays until the visitor taps, then lifts up and away.
-  const enter = () => { if (leaving) return; setLeaving(true); entered = true; setTimeout(() => setIntro(false), 1100); };
+  const enter = (sound = false) => { if (leaving) return; if (sound) unlock(); setLeaving(true); entered = true; setTimeout(() => setIntro(false), 1100); };
   useEffect(() => { const q = new URLSearchParams(location.search).get('tab'); if (q==='queue'||q==='help') setTab(q);
     try { setMine(localStorage.getItem('myRef') || ''); setDevice(localStorage.getItem('myDevice') || ''); } catch {}
     const offer = (e:any) => { e.preventDefault(); setInstall(e); };

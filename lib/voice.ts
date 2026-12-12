@@ -1,0 +1,71 @@
+'use client';
+// Voice lines and effect sounds for the 3D phone. Everything respects one saved choice: 'snd' = 'on' | 'off'.
+const KEY = 'snd';
+export type Pref = 'on' | 'off' | null;
+export const getPref = (): Pref => { try { const v = localStorage.getItem(KEY); return v === 'on' || v === 'off' ? v : null; } catch { return null; } };
+export const setPref = (p: 'on' | 'off') => { try { localStorage.setItem(KEY, p); p === 'off' ? localStorage.setItem('mute', '1') : localStorage.removeItem('mute'); } catch {} };
+
+export const LINES = [
+  { src: '/sfx/v1.mp3', who: 0, text: 'أنا مبقولش الشغل وحش يا سطا، حاااامد. لو أي حد في مصر هيعمل الشغل ده، بصراحة مش هياخد أكتر من 15 ألف جنيه.' },
+  { src: '/sfx/v2.mp3', who: 1, text: 'وأنا مش أي صنايعي في مصر.' },
+  { src: '/sfx/v3.mp3', who: 1, text: 'تقريبًا كده اللي دلّك على رضوان البرنس نسي يدلّك على سعره.' },
+];
+
+const ctx = (): AudioContext | null => {
+  const w = window as any;
+  if (!w.ac) { try { w.ac = new (window.AudioContext || w.webkitAudioContext)(); } catch { return null; } }
+  return w.ac;
+};
+/** Call from a tap: browsers only allow sound after one. */
+export function unlock() {
+  const c = ctx(); if (!c) return; c.resume?.();
+  try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } catch {}
+}
+
+export interface VoiceHooks { onLine: (i: number) => void; onProgress: (ratio: number) => void; onLevel: (level: number) => void; onEnd: () => void }
+/** Plays the lines one after another. Returns a stop function. */
+export function playVoices(h: VoiceHooks) {
+  let stopped = false, i = 0, a: HTMLAudioElement | null = null, raf = 0, to: any = 0;
+  const c = ctx(); c?.resume?.();
+  let an: AnalyserNode | null = null, buf: Uint8Array | null = null;
+  if (c && c.state === 'running') { try { an = c.createAnalyser(); an.fftSize = 256; an.connect(c.destination); buf = new Uint8Array(an.fftSize); } catch { an = null; } }
+  const tick = () => {
+    if (stopped) return; raf = requestAnimationFrame(tick);
+    let l = 0;
+    if (an && buf) { an.getByteTimeDomainData(buf as any); let s = 0; for (const v of buf) { const d = (v - 128) / 128; s += d * d; } l = Math.min(1, Math.sqrt(s / buf.length) * 3.2); }
+    else if (a && !a.paused) l = 0.4 + 0.3 * Math.sin(performance.now() / 90);
+    h.onLevel(l); if (a && a.duration) h.onProgress(Math.min(1, a.currentTime / a.duration));
+  };
+  const stop = () => { if (stopped) return; stopped = true; clearTimeout(to); cancelAnimationFrame(raf); try { a?.pause(); } catch {} h.onLevel(0); };
+  const next = () => {
+    if (stopped) return;
+    if (i >= LINES.length) { h.onEnd(); stop(); return; }
+    const idx = i++; a = new Audio(LINES[idx].src); a.preload = 'auto';
+    if (an) { try { c!.createMediaElementSource(a).connect(an); } catch {} }
+    a.onended = () => { h.onProgress(1); to = setTimeout(next, 380); };
+    h.onLine(idx); h.onProgress(0);
+    a.play().catch(() => stop());
+  };
+  raf = requestAnimationFrame(tick); next();
+  return stop;
+}
+
+const on = () => getPref() === 'on';
+/** Soft rising air sweep while the phone stands up. */
+export function whoosh() {
+  const c = ctx(); if (!c || c.state !== 'running' || !on()) return;
+  const t = c.currentTime, dur = 0.9, n = c.createBuffer(1, Math.floor(c.sampleRate * dur), c.sampleRate), d = n.getChannelData(0);
+  for (let k = 0; k < d.length; k++) d[k] = Math.random() * 2 - 1;
+  const s = c.createBufferSource(); s.buffer = n;
+  const f = c.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = 1.2; f.frequency.setValueAtTime(250, t); f.frequency.exponentialRampToValueAtTime(3200, t + 0.7);
+  const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(c.destination); s.start(t);
+}
+/** Low thump when the phone lands upright. */
+export function thud() {
+  const c = ctx(); if (!c || c.state !== 'running' || !on()) return;
+  const t = c.currentTime, o = c.createOscillator(), g = c.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.25);
+  g.gain.setValueAtTime(0.3, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+  o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + 0.32);
+}

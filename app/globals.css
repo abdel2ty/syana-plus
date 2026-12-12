@@ -830,3 +830,23 @@ button:active,.btn:active,.pick:active,.wa-cta:active,.tiles a:active{transform:
 ::view-transition-old(root){animation:none}
 ::view-transition-new(root){animation:vtReveal .55s cubic-bezier(.2,.7,.2,1) both}
 @keyframes vtReveal{from{clip-path:circle(0 at var(--vx,50%) var(--vy,50%))}to{clip-path:circle(150vmax at var(--vx,50%) var(--vy,50%))}}
+
+/* sound notice on the opening screen */
+.op-ask{display:grid;justify-items:center;gap:10px;width:min(330px,86vw);animation:opfade 1s ease 1.3s backwards}
+.op-ask .op-btn{width:100%;justify-content:center;margin:0;animation:none}
+.op-btn.ghost{background:transparent;color:var(--deep);border:2px solid var(--accent)}
+.op-note{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 4px;padding:10px 14px;border-radius:14px;background:#fff;color:var(--ink);font-size:14px;line-height:1.7;box-shadow:0 6px 18px #0a3c6614}
+.op-note svg{flex:none;width:20px;height:20px;color:var(--accent)}
+.op-chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;margin:0;border-radius:999px;border:1px solid var(--line);background:#fff;color:var(--mute);font-weight:600;font-size:13px;cursor:pointer}
+.op-chip svg{width:16px;height:16px}
+.op-chip[aria-pressed=true]{color:var(--deep);border-color:var(--accent)}
+
+/* voice captions in the 3D lab */
+.pl-voice{position:absolute;inset-inline:12px;bottom:12px;display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:18px;background:#ffffffee;color:var(--ink);box-shadow:0 10px 28px #0a3c6640;animation:plIn .4s ease both;--lvl:0}
+.pl-voice p{margin:0;flex:1;font-weight:600;font-size:14px;line-height:1.8;min-height:1.8em}
+.pl-voice p i{font-style:normal;visibility:hidden}
+.pl-av{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:#1a7bb0;color:#fff}
+.pl-voice[data-who="1"] .pl-av{background:#0b3047}
+.pl-av svg{width:20px;height:20px}
+.pl-eq{flex:none;display:flex;align-items:center;gap:3px;height:30px}
+.pl-eq i{width:4px;border-radius:2px;background:var(--accent);height:calc(5px + var(--lvl) * 24px * var(--f));transition:height .08s linear}
