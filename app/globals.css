@@ -1032,7 +1032,7 @@ section.tk2{background:none;border:0;box-shadow:none;border-radius:0}
 /* before / after: same light cards, mat blue and chrome as the rest of the site */
 .ba-cap{position:static;inset:auto;margin:0 0 14px;background:#fff;border:1px solid var(--line);box-shadow:none}
 .ba-list{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
-.ba-stage{padding:10px;border-radius:22px;background:#fff;border:1px solid var(--line);box-shadow:0 6px 24px rgba(16,50,80,.08);overflow:hidden}
+.ba-stage{position:relative;padding:10px;border-radius:22px;background:#fff;border:1px solid var(--line);box-shadow:none;overflow:hidden}
 .ba-frame{position:relative;border-radius:16px;overflow:hidden}
 .ba-img{background:var(--soft)}
 .ba-img.fit{aspect-ratio:auto;width:100%;height:100%;border-radius:16px}.ba-img.fit img{object-fit:contain}
@@ -1046,3 +1046,21 @@ section.tk2{background:none;border:0;box-shadow:none;border-radius:0}
 .pl-card2 .ba-done{margin:6px 0 4px}.pl-card2 .ba-done li{background:#fff;border:1px solid var(--line)}
 .ba-vstage{background:radial-gradient(120% 90% at 50% 0,var(--mat-2),var(--mat) 70%)}
 .ba-vwrap{position:absolute;inset:calc(64px + env(safe-area-inset-top)) 12px 40px;display:grid}
+
+/* fade-out of the caption when the voice is done */
+.pl-voice.out{animation:plOut .5s ease both}
+@keyframes plOut{to{opacity:0;transform:translateY(6px)}}
+/* final touch on a job card: a mat-colour edge on top, a soft divider before the report */
+.ba-stage::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,var(--accent),var(--mat-2));z-index:5}
+.ba-stage{padding-top:14px}
+.ba-frame{box-shadow:inset 0 0 0 1px var(--line)}
+.ba-rep{margin-top:4px;border-top:1px dashed var(--line);padding-top:12px}
+/* the WhatsApp button stays where it is on hover */
+.wa-cta:hover{transform:none}
+/* admin, wide screens only: the open-devices column stays put while the page scrolls, and the page ends with its content */
+@media(min-width:1000px){
+.appshell .dash-grid>.open-panel{position:sticky;top:16px;align-self:start;max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}
+.appshell main{min-height:0;padding-bottom:32px}
+.app.appshell{min-height:0}
+.site.appshell{padding-bottom:0}
+}
