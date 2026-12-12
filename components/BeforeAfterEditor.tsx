@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LuCamera, LuClipboardPaste, LuImagePlus, LuLink, LuLoader, LuX } from 'react-icons/lu';
 import { db, run } from '@/lib/db';
 import { okUrl, cld, canUpload, uploadPhoto } from '@/lib/cloud';
@@ -35,19 +35,23 @@ function Slot({ label, url, set }: { label: string; url: string; set: (u: string
 export default function BeforeAfterEditor({ t, onSaved }: { t: any; onSaved?: () => void }) {
   const [b, setB] = useState<string>(t.photo_before || ''), [a, setA] = useState<string>(t.photo_after || ''), [w, setW] = useState<string>(t.work_done || ''), [show, setShow] = useState<boolean>(!!t.show_in_gallery), [busy, setBusy] = useState(false);
   const both = okUrl(b) && okUrl(a);
+  const fresh = !(t.photo_before && t.photo_after), done = ['ready', 'delivered'].includes(t.status);
+  useEffect(() => { if (fresh && both) setShow(true); }, [both]);
   const save = async () => {
     const bb = b.trim(), aa = a.trim();
     if ((bb && !okUrl(bb)) || (aa && !okUrl(aa))) return toast('اللينك ده مش صحيح', false);
     if (show && (!bb || !aa)) return toast('عشان يظهر للعملاء لازم صورة قبل وصورة بعد', false);
     setBusy(true);
     const ok = await run(db.from('repair_tickets').update({ photo_before: bb || null, photo_after: aa || null, work_done: w.trim() || null, show_in_gallery: show }).eq('id', t.id));
-    setBusy(false); if (ok) onSaved?.();
+    setBusy(false); if (!ok) return;
+    if (show && !done) toast('اتحفظ. هيظهر للعملاء أول ما الجهاز يبقى جاهز');
+    onSaved?.();
   };
   return <div className="bae">
     <div className="ba-slots"><Slot label="قبل" url={b} set={setB} /><Slot label="بعد" url={a} set={setA} /></div>
     {both && <div className="bae-prev"><small>كده هتظهر للعميل. جرّب حرّك الخط:</small><Compare before={b} after={a} device={t.brand + ' ' + t.model} /></div>}
     <label className="bae-w">اللي اتعمل في الجهاز (بيظهر للعميل)<input value={w} maxLength={140} placeholder="مثال: تغيير شاشة وتنضيف منفذ الشحن" onChange={e => setW(e.target.value)} /></label>
-    <label className={'bae-sw' + (show ? ' on' : '')}><input type="checkbox" checked={show} onChange={e => setShow(e.target.checked)} /><i aria-hidden="true" /><span><b>اعرضه للعملاء في «قبل وبعد»</b><small>{show ? 'ظاهر في صفحة العملاء بعد الحفظ' : 'مخفي، العملاء مش شايفينه'}</small></span></label>
+    <label className={'bae-sw' + (show ? ' on' : '')}><input type="checkbox" checked={show} onChange={e => setShow(e.target.checked)} /><i aria-hidden="true" /><span><b>اعرضه للعملاء في «قبل وبعد»</b><small>{show ? done ? 'ظاهر في صفحة العملاء بعد الحفظ' : 'هيظهر للعملاء لما الجهاز يبقى جاهز' : 'مخفي، العملاء مش شايفينه'}</small></span></label>
     <button type="button" className="bae-save" disabled={busy} onClick={save}>{busy ? 'بيحفظ…' : 'حفظ'}</button>
   </div>;
 }

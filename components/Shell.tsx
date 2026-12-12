@@ -24,7 +24,7 @@ export default function Shell({children}:{children:React.ReactNode}) {
     const tap = (e:any) => { const el = e.target.closest('[data-snd],form button:not([type=button])'); if (el) sound(el.dataset.snd || 'tap'); };
     addEventListener('click', tap); return () => removeEventListener('click', tap); }, []);
   useEffect(() => { if (!open) db.auth.getSession().then(({data}) => data.session ? setOk(true) : router.replace('/login')); }, [path]);
-  const tabsRef = useRef<HTMLElement>(null), [ind,setInd] = useState({x:0,w:0});
+  const tabsRef = useRef<HTMLDivElement>(null), [ind,setInd] = useState({x:0,w:0});
   useEffect(() => { const fit = () => { const b = tabsRef.current?.querySelector<HTMLElement>('[aria-current=true]'); setInd(b ? {x:b.offsetLeft,w:b.offsetWidth} : {x:0,w:0}); };
     fit(); addEventListener('resize',fit); (document as any).fonts?.ready.then(fit); return () => removeEventListener('resize',fit); }, [path, ok, splash]);
   const pend = useRef<(() => void) | null>(null);
@@ -57,10 +57,10 @@ export default function Shell({children}:{children:React.ReactNode}) {
       {nested(path) && <button type="button" className="adm-tool" aria-label="رجوع" onClick={() => router.back()}><LuChevronRight aria-hidden="true"/></button>}
       <Link href="/admin" aria-label="اللوحة"><Logo/></Link><span className="grow"/>
       <button type="button" className="adm-tool" aria-label={mute?'تشغيل الصوت':'كتم الصوت'} onClick={toggleMute}><MuteIcon aria-hidden="true"/></button>
-      <nav className="tabs" ref={tabsRef} aria-label="القائمة الرئيسية"><i className="tab-ind" aria-hidden="true" style={{ width: ind.w, transform: `translateX(${ind.x}px)` }}/>
+      <div className="tabs" ref={tabsRef} role="navigation" aria-label="القائمة الرئيسية"><i className="tab-ind" aria-hidden="true" style={{ width: ind.w, transform: `translateX(${ind.x}px)` }}/>
         {tabs.map(([h,t,Ic]) => <button type="button" className="tab" key={h} aria-current={isOn(h)} onClick={() => router.push(h)}><Ic aria-hidden="true"/>{t}</button>)}
         <button type="button" className="tab" aria-current={moreOn} onClick={() => setSheet(true)}><LuEllipsis aria-hidden="true"/>المزيد</button>
-      </nav>
+      </div>
     </header>
     <Decisions/>
     <main key={path}>{children}</main>

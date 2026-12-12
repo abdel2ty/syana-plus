@@ -14,9 +14,9 @@ export const LAB: Line[] = [
     { who: 1, text: 'وأنا مش أي صنايعي في مصر.', from: 7.85, to: 999 }] },
   { src: '/sfx/v3.mp3', parts: [{ who: 1, text: 'تقريبًا كده اللي دلّك على رضوان البرنس نسي يدلّك على سعره.', from: 0, to: 999 }] },
 ];
-/** The before / after gallery. The file is optional: if it is missing, the gallery simply has no voice. */
+/** The before / after gallery. Uses the third line of the phone lab. */
 export const BEFORE_AFTER: Line[] = [
-  { src: '/sfx/before-after.mp3', parts: [{ who: 1, text: 'ده شكل الحديدة بتاعتك وإنت بتسلّمهالي يا بيه. الظاهر إنك نسيت شكلها.', from: 0, to: 999 }] },
+  { src: '/sfx/v3.mp3', parts: [{ who: 1, text: 'تقريبًا كده اللي دلّك على رضوان البرنس نسي يدلّك على سعره.', from: 0, to: 999 }] },
 ];
 
 const ctx = (): AudioContext | null => {
