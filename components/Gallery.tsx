@@ -12,13 +12,13 @@ const day = (d: string) => when(d).split('،')[0];
 
 // "قبل وبعد": real jobs from the shop. The sliding beam reveals the repaired device over the photo of how it arrived.
 export function Compare({ before, after, device, fit = false }: { before: string; after: string; device: string; fit?: boolean }) {
-  const box = useRef<HTMLDivElement>(null), [p, setP] = useState(50), [anim, setAnim] = useState(false), [bad, setBad] = useState(false);
+  const box = useRef<HTMLDivElement>(null), [p, setP] = useState(100), [anim, setAnim] = useState(false), [bad, setBad] = useState(false);
   useEffect(() => {
     const el = box.current; if (!el || !('IntersectionObserver' in window)) return;
     const timers: any[] = [];
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return; io.disconnect(); setAnim(true);
-      [[300, 82], [1000, 18], [1700, 50]].forEach(([ms, v]) => timers.push(setTimeout(() => setP(v), ms))); timers.push(setTimeout(() => setAnim(false), 2300));
+      [[300, 0], [1500, 92]].forEach(([ms, v]) => timers.push(setTimeout(() => setP(v), ms))); timers.push(setTimeout(() => setAnim(false), 2200));
     }, { threshold: 0.6 });
     io.observe(el); return () => { io.disconnect(); timers.forEach(clearTimeout); };
   }, []);
@@ -84,9 +84,10 @@ export default function Gallery({ active }: { active: boolean }) {
       {rows.length > 0 && <span className="phero-stat"><b>{rows.length}</b>جهاز اتصلح</span>}
       {has && <button type="button" className="ba-snd" onClick={toggle} aria-pressed={snd} aria-label={snd ? 'اقفل الصوت' : 'شغّل الصوت'}>{snd ? <LuVolume2 aria-hidden="true" /> : <LuVolumeX aria-hidden="true" />}</button>}
     </PageHero>
+    <Caption v={voice} className="ba-cap" />
     {!rows.length && <p className="ba-empty">لسه مفيش شغل معروض. هنضيف هنا أول ما نخلّص.</p>}
     <div className="ba-list">{rows.map((r, n) => <article key={r.id} className="ba-stage">
-      <div className="ba-frame"><Compare before={r.before_url} after={r.after_url} device={r.device} />{n === 0 && <Caption v={voice} />}</div>
+      <div className="ba-frame"><Compare before={r.before_url} after={r.after_url} device={r.device} /></div>
       <div className="ba-rep">
         <div className="ba-rh"><h2><bdi>{r.device}</bdi></h2><button type="button" className="ba-open" onClick={e => openAt(n, e.currentTarget)} aria-label={'افتح ' + r.device + ' بالتفصيل'}><LuMaximize2 aria-hidden="true" />بالتفصيل</button></div>
         <small className="ba-when"><LuCalendarDays aria-hidden="true" />اتسلّم {day(r.done_at)}</small>

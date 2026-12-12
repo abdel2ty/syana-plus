@@ -5,7 +5,7 @@ export type Pref = 'on' | 'off' | null;
 export const getPref = (): Pref => { try { const v = localStorage.getItem(KEY); return v === 'on' || v === 'off' ? v : null; } catch { return null; } };
 export const setPref = (p: 'on' | 'off') => { try { localStorage.setItem(KEY, p); p === 'off' ? localStorage.setItem('mute', '1') : localStorage.removeItem('mute'); } catch {} };
 
-export interface Part { who: number; text: string; from: number; to: number }
+export interface Part { who: number; text: string; from: number; to: number; sync?: [number, number][] }
 export interface Line { src: string; parts: Part[] }
 /** The phone lab: file 1 holds two voices (the second starts at 7.85 s), file 2 is the second voice again. */
 export const LAB: Line[] = [
@@ -16,7 +16,9 @@ export const LAB: Line[] = [
 ];
 /** The before / after gallery: its own voice line (public/sfx/ba.mp3), the workshop speaking to the customer. */
 export const BEFORE_AFTER: Line[] = [
-  { src: '/sfx/ba.mp3', parts: [{ who: 1, text: 'دا شكل الحديدة بتاعتك وانت بتسلمهالي يا بيه، الظاهر إنك نسيت شكلها.', from: 0, to: 999 }] },
+  { src: '/sfx/ba.mp3', parts: [{ who: 1, text: 'دا شكل الحديدة بتاعتك وانت بتسلمهالي يا بيه، الظاهر إنك نسيت شكلها.', from: 0, to: 999,
+    // the text runs a little ahead of the voice: first half done by the pause at 3.4 s, rest typed through the last phrase
+    sync: [[0, 0], [3.1, 0.68], [3.75, 0.68], [5.6, 1]] }] },
 ];
 
 const ctx = (): AudioContext | null => {
@@ -46,7 +48,10 @@ export function playVoices(h: VoiceHooks, lines: Line[] = LAB) {
     if (a && line && a.duration) {
       const t = a.currentTime, k = Math.max(0, line.parts.findIndex(p => t >= p.from && t < p.to));
       if (k !== part) { part = k; h.onCaption({ who: line.parts[k].who, text: line.parts[k].text }); }
-      const p = line.parts[k], end = Math.min(p.to, a.duration); h.onProgress(Math.min(1, Math.max(0, (t - p.from) / Math.max(0.1, end - p.from))));
+      const p = line.parts[k], end = Math.min(p.to, a.duration);
+      let r = Math.min(1, Math.max(0, (t - p.from) / Math.max(0.1, end - p.from)));
+      if (p.sync) { const m = p.sync; r = t <= m[0][0] ? m[0][1] : t >= m[m.length - 1][0] ? m[m.length - 1][1] : 0; for (let j = 1; j < m.length; j++) if (t < m[j][0]) { r = m[j - 1][1] + (m[j][1] - m[j - 1][1]) * ((t - m[j - 1][0]) / (m[j][0] - m[j - 1][0])); break; } }
+      h.onProgress(r);
     }
   };
   const stop = () => { if (stopped) return; stopped = true; clearTimeout(to); cancelAnimationFrame(raf); try { a?.pause(); } catch {} h.onLevel(0); };
