@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { FaWhatsapp } from 'react-icons/fa6';
-import { LuStore, LuCircleCheck, LuTicket, LuHouse, LuListOrdered, LuPhone, LuChevronLeft, LuChevronsUp } from 'react-icons/lu';
+import { LuStore, LuCircleCheck, LuTicket, LuHouse, LuListOrdered, LuPhone, LuChevronLeft, LuChevronsUp, LuImages } from 'react-icons/lu';
 import { db, AR, money, wa, iso, num } from '@/lib/db';
 import { toast } from '@/lib/fx';
 import { Loader } from '@/components/ui';
@@ -15,6 +15,7 @@ import Logo from '@/components/Logo';
 import { partMsg, quick, hello } from '@/lib/msgs';
 import Anatomy, { Tip } from '@/components/Anatomy';
 import Queue from '@/components/Queue';
+import Gallery from '@/components/Gallery';
 import Intro from '@/components/Intro';
 import { unlock } from '@/lib/voice';
 
@@ -27,7 +28,7 @@ const FAULTS: [string, string, string][] = [
   ['الصوت', 'M4 9h4l5-4v14l-5-4H4zM17 9a4 4 0 010 6', 'sound'],
   ['مش بيفتح', 'M12 3v9M7 6a8 8 0 1010 0', 'power'],
 ];
-const TABS = [['home','الرئيسية',LuHouse],['queue','الطابور',LuListOrdered],['help','التواصل',LuPhone]] as const;
+const TABS = [['home','الرئيسية',LuHouse],['queue','الطابور',LuListOrdered],['work','قبل وبعد',LuImages],['help','التواصل',LuPhone]] as const;
 const PhoneLab = dynamic(() => import('@/components/PhoneLab'), { ssr: false, loading: () => <div className="pl-card pl-wait" aria-hidden="true"/> });
 const T = ({children}:{children:React.ReactNode}) => <bdi>{children}</bdi>;
 const Icon = ({d}:{d:string}) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} pathLength="1"/></svg>;
@@ -39,7 +40,7 @@ let entered = false;
 
 export default function Home() {
   const [rows,set] = useState<any[]|null>(null), [mine,setMine] = useState(''), [failed,setFailed] = useState(false);
-  const [tab,setTab] = useState<'home'|'queue'|'help'>('home'), [install,setInstall] = useState<any>(null);
+  const [tab,setTab] = useState<'home'|'queue'|'work'|'help'>('home'), [install,setInstall] = useState<any>(null);
   const before = useRef('');
   const tabsRef = useRef<HTMLDivElement>(null), [ind,setInd] = useState({x:0,w:0}), [scrolled,setScrolled] = useState(false);
   const [miss,setMiss] = useState(''), [leaving,setLeaving] = useState(false);
@@ -48,7 +49,7 @@ export default function Home() {
   const [intro,setIntro] = useState(!entered);
   // The intro stays until the visitor taps, then lifts up and away.
   const enter = (sound = false) => { if (leaving) return; if (sound) unlock(); setLeaving(true); entered = true; setTimeout(() => setIntro(false), 1100); };
-  useEffect(() => { const q = new URLSearchParams(location.search).get('tab'); if (q==='queue'||q==='help') setTab(q);
+  useEffect(() => { const q = new URLSearchParams(location.search).get('tab'); if (q==='queue'||q==='help'||q==='work') setTab(q);
     try { setMine(localStorage.getItem('myRef') || ''); setDevice(localStorage.getItem('myDevice') || ''); } catch {}
     const offer = (e:any) => { e.preventDefault(); setInstall(e); };
     addEventListener('beforeinstallprompt', offer);
@@ -114,6 +115,8 @@ export default function Home() {
     </div>}
 
     {tab==='queue' && (!rows ? (!failed && <Loader/>) : <Queue rows={rows} mine={mine} save={save}/>)}
+
+    {tab==='work' && <Gallery active/>}
 
     {tab==='help' && (() => { const Q = quick(me ? me.device : device, me ? num(me) : null);
       return <div className="cpage">

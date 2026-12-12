@@ -11,6 +11,10 @@
 8. انسخ `.env.example` إلى `.env.local` وضع Project URL ومفتاح anon (ليس service_role)
 9. في مجلد المشروع: `npm install` ثم `npm run dev` وافتح http://localhost:3000
 
+## قبل وبعد
+شغّل `supabase/migrations/006_before_after.sql` مرة واحدة. بعدها من صفحة أي جهاز في الأدمن افتح «صور قبل وبعد» وحط روابط Cloudinary. الصور مش بتترفع على الداتابيز، بس اللينكات.
+التعليق الصوتي بتاع القسم ده: حط الملف في `public/sfx/before-after.mp3` وهيشتغل لوحده (لو الملف مش موجود القسم بيشتغل من غير صوت).
+
 ## ملاحظة
 أُضيفت مكتبة الأيقونات react-icons، شغّل `npm install` مرة بعد التحديث.
 

@@ -6,6 +6,8 @@ import { useRef, useState } from 'react';
 import { Loader, Steps } from '@/components/ui';
 import { db, run, values, useData, money, when, AR, wa, iso, num } from '@/lib/db';
 import { groupOf, NEXT } from '@/lib/stages';
+import { okUrl, cld } from '@/lib/cloud';
+import { toast } from '@/lib/fx';
 
 const CANCELABLE = ['received','diagnosing','awaiting_approval','queued','awaiting_parts'];
 export default function Ticket() {
@@ -89,6 +91,19 @@ export default function Ticket() {
 
       <details className="fold"><summary>اللي العميل بيشوفه</summary>
         <form className="inline" onSubmit={e=>{const v=values(e); act(db.from('repair_tickets').update({public_work:v.w}).eq('id',id));}}><input name="w" defaultValue={t.public_work||''} required/><button>حفظ</button></form></details>
+
+      <details className="fold"><summary>صور قبل وبعد (للعملاء)</summary>
+        <p className="hint">ارفع الصور على Cloudinary وحط اللينك هنا. اللينك لازم يبدأ بـ https.</p>
+        <form className="ba-form" onSubmit={e=>{ const v=values(e), b=(v.b||'').trim(), a=(v.a||'').trim(), show=v.show==='on';
+          if ((b && !okUrl(b)) || (a && !okUrl(a))) { e.preventDefault(); toast('اللينك لازم يبدأ بـ https', false); return; }
+          if (show && (!b || !a)) { toast('عشان يظهر للعملاء لازم صورة قبل وصورة بعد', false); return; }
+          act(db.from('repair_tickets').update({photo_before:b||null,photo_after:a||null,work_done:(v.w||'').trim()||null,show_in_gallery:show}).eq('id',id)); }}>
+          <label>رابط صورة قبل<input name="b" type="url" inputMode="url" dir="ltr" placeholder="https://res.cloudinary.com/…" defaultValue={t.photo_before||''}/></label>
+          <label>رابط صورة بعد<input name="a" type="url" inputMode="url" dir="ltr" placeholder="https://res.cloudinary.com/…" defaultValue={t.photo_after||''}/></label>
+          <div className="ba-prev">{[t.photo_before,t.photo_after].map((u:string|null,i:number)=>u && <img key={i} src={cld(u,300)} alt={i?'بعد':'قبل'} onError={e=>{e.currentTarget.style.visibility='hidden';}}/>)}</div>
+          <label>اللي اتعمل في الجهاز (بيظهر للعميل)<input name="w" maxLength={140} placeholder="مثال: تغيير شاشة وتنضيف منفذ الشحن" defaultValue={t.work_done||''}/></label>
+          <label className="chk"><input name="show" type="checkbox" defaultChecked={!!t.show_in_gallery}/>اعرضه للعملاء في «قبل وبعد»</label>
+          <button disabled={busy}>حفظ</button></form></details>
 
       <details className="fold"><summary>السجل وتغيير الحالة بإيدك</summary>
         {[...t.status_history].sort((a:any,b:any)=>a.id-b.id).map((h:any)=><div key={h.id} className="logrow"><span>{AR[h.to_status]}</span><small>{when(h.changed_at)}</small></div>)}

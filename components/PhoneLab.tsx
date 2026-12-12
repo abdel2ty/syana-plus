@@ -3,12 +3,13 @@ import Link from 'next/link';
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import { FaWhatsapp } from 'react-icons/fa6';
-import { LuX, LuRotateCw, LuRefreshCw, LuPlay, LuPause, LuEye, LuEyeOff, LuHand, LuChevronLeft, LuChevronRight, LuVolume2, LuVolumeX, LuUser, LuWrench } from 'react-icons/lu';
+import { LuX, LuRotateCw, LuRefreshCw, LuPlay, LuPause, LuEye, LuEyeOff, LuHand, LuChevronLeft, LuChevronRight, LuVolume2, LuVolumeX } from 'react-icons/lu';
 import { PhoneScene, hasWebGL, FIRST_EXPLODE } from './phone3d/scene';
 import { PARTS, LAYERS } from './phone3d/model';
 import { INFO } from './phone3d/info';
 import { partMsg } from '@/lib/msgs';
-import { LINES, getPref, setPref, unlock, playVoices, whoosh, thud } from '@/lib/voice';
+import { LAB, getPref, setPref, unlock, whoosh, thud } from '@/lib/voice';
+import { useVoice, Caption } from './useVoice';
 
 const reducedMotion = () => typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 type Ask = (text: string) => string;
@@ -50,8 +51,8 @@ function Widget({ ask, device, origin, onClose }: { ask: Ask; device: string; or
   const cvs = useRef<HTMLCanvasElement>(null), sc = useRef<PhoneScene | null>(null), dots = useRef<Record<string, HTMLButtonElement | null>>({}), pt = useRef({ x: 0, y: 0, show: false });
   const [sel, setSel] = useState<string | null>(null), [ex, setEx] = useState(FIRST_EXPLODE), [layers, setLayers] = useState([true, true, true, true, true]);
   const [auto, setAuto] = useState(false), [tip, setTip] = useState(true), [out, setOut] = useState(false), [closing, setClosing] = useState(false);
-  const [snd, setSnd] = useState(false), [cap, setCap] = useState<number | null>(null), [chars, setChars] = useState(0);
-  const stopV = useRef<() => void>(() => {}), voiceEl = useRef<HTMLDivElement>(null), lineRef = useRef(0);
+  const [snd, setSnd] = useState(false);
+  const voice = useVoice(LAB, l => sc.current?.setLevel(l)), vplay = useRef(voice.play); vplay.current = voice.play;
   const choose = useRef<(id: string | null) => void>(() => {}); choose.current = id => setSel(id);
 
   useEffect(() => {
@@ -64,11 +65,11 @@ function Widget({ ask, device, origin, onClose }: { ask: Ask; device: string; or
         el.style.transform = `translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px)`; el.style.opacity = o.show ? '1' : '0'; el.style.pointerEvents = o.show ? 'auto' : 'none'; } },
     });
     sc.current = s; s.resize(); s.start();
-    let vt: any = 0; if (getPref() === 'on') { setSnd(true); whoosh(); vt = setTimeout(play, 1000); }
+    let vt: any = 0; if (getPref() === 'on') { setSnd(true); whoosh(); vt = setTimeout(() => vplay.current(), 1000); }
     const ro = new ResizeObserver(() => s.resize()); ro.observe(c);
     const key = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
     addEventListener('keydown', key); const prev = document.body.style.overflow; document.body.style.overflow = 'hidden';
-    return () => { clearTimeout(vt); stopV.current(); removeEventListener('keydown', key); document.body.style.overflow = prev; ro.disconnect(); s.dispose(); sc.current = null; };
+    return () => { clearTimeout(vt); removeEventListener('keydown', key); document.body.style.overflow = prev; ro.disconnect(); s.dispose(); sc.current = null; };
   }, []);
 
   useEffect(() => {
@@ -78,21 +79,11 @@ function Widget({ ask, device, origin, onClose }: { ask: Ask; device: string; or
   }, [sel]);
   useEffect(() => { sc.current?.setExplode(ex); }, [ex]);
 
-  // The voice lines: they follow the phone standing up, with live captions and a level meter that also makes the lines breathe.
-  function play() {
-    stopV.current();
-    stopV.current = playVoices({
-      onLine: i => { lineRef.current = i; setCap(i); setChars(0); },
-      onProgress: r => setChars(Math.floor(r * LINES[lineRef.current].text.length * 1.04)),
-      onLevel: l => { voiceEl.current?.style.setProperty('--lvl', l.toFixed(2)); sc.current?.setLevel(l); },
-      onEnd: () => { setTimeout(() => setCap(null), 2400); },
-    });
-  }
   const toggleSnd = () => {
-    if (snd) { stopV.current(); setCap(null); setPref('off'); setSnd(false); }
-    else { setPref('on'); unlock(); setSnd(true); play(); }
+    if (snd) { voice.stop(); setPref('off'); setSnd(false); }
+    else { setPref('on'); unlock(); setSnd(true); voice.play(); }
   };
-  const close = () => { if (closing) return; stopV.current(); setClosing(true); sc.current ? sc.current.close() : onClose(); };
+  const close = () => { if (closing) return; voice.stop(); setClosing(true); sc.current ? sc.current.close() : onClose(); };
   const toggleLayer = (i: number) => setLayers(l => { const n = l.slice(); n[i] = !n[i]; sc.current?.setLayer(i, n[i]); return n; });
   const part = PARTS.find(p => p.id === sel), info = sel ? INFO[sel] : null, idx = PARTS.findIndex(p => p.id === sel);
 
@@ -107,11 +98,8 @@ function Widget({ ask, device, origin, onClose }: { ask: Ask; device: string; or
         <button type="button" className="pl-x" onClick={() => { sc.current?.goHome(); setSel(null); }} aria-label="ارجع للمنظر الأول" title="ارجع للمنظر الأول"><LuRefreshCw aria-hidden="true" /></button>
         <button type="button" className="pl-x" onClick={() => { sc.current?.setAuto(!auto); setAuto(!auto); }} aria-label={auto ? 'وقّف الدوران' : 'لفّه لوحده'} aria-pressed={auto} title={auto ? 'وقّف الدوران' : 'لفّه لوحده'}>{auto ? <LuPause aria-hidden="true" /> : <LuRotateCw aria-hidden="true" />}</button>
       </div>
-      {cap !== null && <div ref={voiceEl} className="pl-voice" data-who={LINES[cap].who} role="status">
-        <span className="pl-av">{LINES[cap].who === 0 ? <LuUser aria-hidden="true" /> : <LuWrench aria-hidden="true" />}</span>
-        <p>{LINES[cap].text.slice(0, chars)}<i>{LINES[cap].text.slice(chars)}</i></p>
-        <span className="pl-eq" aria-hidden="true">{[0.6, 1, 0.8, 1, 0.5].map((f, k) => <i key={k} style={{ ['--f' as any]: f }} />)}</span></div>}
-      {tip && cap === null && <p className="pl-tip">لُفّه بصباعك. قرّب بإصبعين. دوس على أي نقطة بيضا.</p>}
+      <Caption v={voice} />
+      {tip && !voice.cap && <p className="pl-tip">لُفّه بصباعك. قرّب بإصبعين. دوس على أي نقطة بيضا.</p>}
     </div>
 
     <div className={'pl-panel' + (part ? ' focus' : '')}>

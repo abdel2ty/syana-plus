@@ -5,10 +5,18 @@ export type Pref = 'on' | 'off' | null;
 export const getPref = (): Pref => { try { const v = localStorage.getItem(KEY); return v === 'on' || v === 'off' ? v : null; } catch { return null; } };
 export const setPref = (p: 'on' | 'off') => { try { localStorage.setItem(KEY, p); p === 'off' ? localStorage.setItem('mute', '1') : localStorage.removeItem('mute'); } catch {} };
 
-export const LINES = [
-  { src: '/sfx/v1.mp3', who: 0, text: 'أنا مبقولش الشغل وحش يا سطا، حاااامد. لو أي حد في مصر هيعمل الشغل ده، بصراحة مش هياخد أكتر من 15 ألف جنيه.' },
-  { src: '/sfx/v2.mp3', who: 1, text: 'وأنا مش أي صنايعي في مصر.' },
-  { src: '/sfx/v3.mp3', who: 1, text: 'تقريبًا كده اللي دلّك على رضوان البرنس نسي يدلّك على سعره.' },
+export interface Part { who: number; text: string; from: number; to: number }
+export interface Line { src: string; parts: Part[] }
+/** The phone lab: file 1 holds two voices (the second starts at 7.85 s), file 2 is the second voice again. */
+export const LAB: Line[] = [
+  { src: '/sfx/v12.mp3', parts: [
+    { who: 0, text: 'أنا مبقولش الشغل وحش يا سطا، حاااامد. لو أي حد في مصر هيعمل الشغل ده، بصراحة مش هياخد أكتر من 15 ألف جنيه.', from: 0, to: 7.85 },
+    { who: 1, text: 'وأنا مش أي صنايعي في مصر.', from: 7.85, to: 999 }] },
+  { src: '/sfx/v3.mp3', parts: [{ who: 1, text: 'تقريبًا كده اللي دلّك على رضوان البرنس نسي يدلّك على سعره.', from: 0, to: 999 }] },
+];
+/** The before / after gallery. The file is optional: if it is missing, the gallery simply has no voice. */
+export const BEFORE_AFTER: Line[] = [
+  { src: '/sfx/before-after.mp3', parts: [{ who: 1, text: 'ده شكل الحديدة بتاعتك وإنت بتسلّمهالي يا بيه. الظاهر إنك نسيت شكلها.', from: 0, to: 999 }] },
 ];
 
 const ctx = (): AudioContext | null => {
@@ -22,10 +30,10 @@ export function unlock() {
   try { const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } catch {}
 }
 
-export interface VoiceHooks { onLine: (i: number) => void; onProgress: (ratio: number) => void; onLevel: (level: number) => void; onEnd: () => void }
+export interface VoiceHooks { onCaption: (c: { who: number; text: string } | null) => void; onProgress: (ratio: number) => void; onLevel: (level: number) => void; onEnd: () => void }
 /** Plays the lines one after another. Returns a stop function. */
-export function playVoices(h: VoiceHooks) {
-  let stopped = false, i = 0, a: HTMLAudioElement | null = null, raf = 0, to: any = 0;
+export function playVoices(h: VoiceHooks, lines: Line[] = LAB) {
+  let stopped = false, i = 0, a: HTMLAudioElement | null = null, raf = 0, to: any = 0, line: Line | null = null, part = -1;
   const c = ctx(); c?.resume?.();
   let an: AnalyserNode | null = null, buf: Uint8Array | null = null;
   if (c && c.state === 'running') { try { an = c.createAnalyser(); an.fftSize = 256; an.connect(c.destination); buf = new Uint8Array(an.fftSize); } catch { an = null; } }
@@ -34,16 +42,21 @@ export function playVoices(h: VoiceHooks) {
     let l = 0;
     if (an && buf) { an.getByteTimeDomainData(buf as any); let s = 0; for (const v of buf) { const d = (v - 128) / 128; s += d * d; } l = Math.min(1, Math.sqrt(s / buf.length) * 3.2); }
     else if (a && !a.paused) l = 0.4 + 0.3 * Math.sin(performance.now() / 90);
-    h.onLevel(l); if (a && a.duration) h.onProgress(Math.min(1, a.currentTime / a.duration));
+    h.onLevel(l);
+    if (a && line && a.duration) {
+      const t = a.currentTime, k = Math.max(0, line.parts.findIndex(p => t >= p.from && t < p.to));
+      if (k !== part) { part = k; h.onCaption({ who: line.parts[k].who, text: line.parts[k].text }); }
+      const p = line.parts[k], end = Math.min(p.to, a.duration); h.onProgress(Math.min(1, Math.max(0, (t - p.from) / Math.max(0.1, end - p.from))));
+    }
   };
   const stop = () => { if (stopped) return; stopped = true; clearTimeout(to); cancelAnimationFrame(raf); try { a?.pause(); } catch {} h.onLevel(0); };
   const next = () => {
     if (stopped) return;
-    if (i >= LINES.length) { h.onEnd(); stop(); return; }
-    const idx = i++; a = new Audio(LINES[idx].src); a.preload = 'auto';
+    if (i >= lines.length) { h.onEnd(); stop(); return; }
+    line = lines[i++]; part = -1; a = new Audio(line.src); a.preload = 'auto';
     if (an) { try { c!.createMediaElementSource(a).connect(an); } catch {} }
     a.onended = () => { h.onProgress(1); to = setTimeout(next, 380); };
-    h.onLine(idx); h.onProgress(0);
+    a.onerror = () => stop();
     a.play().catch(() => stop());
   };
   raf = requestAnimationFrame(tick); next();
