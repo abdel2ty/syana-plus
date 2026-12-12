@@ -6,6 +6,7 @@ import { LuLayoutDashboard, LuWrench, LuClipboardPlus, LuPackage, LuUsers, LuSli
 import { db } from '@/lib/db';
 import { sound } from '@/lib/fx';
 import Contact from './Contact';
+import Logo from './Logo';
 import { Loader } from './ui';
 const tabs = [['/admin','اللوحة',LuLayoutDashboard],['/tickets','الأجهزة',LuWrench],['/tickets/new','استلام',LuClipboardPlus],['/parts','المخزن',LuPackage]] as const;
 const side = [['/admin','اللوحة',LuLayoutDashboard],['/tickets','الأجهزة',LuWrench],['/parts','المخزن',LuPackage],['/customers','العملاء',LuUsers],['/reports','التقارير',LuChartColumn],['/settings','الإعدادات',LuSlidersHorizontal]] as const;
@@ -32,7 +33,7 @@ export default function Shell({children}:{children:React.ReactNode}) {
   const act = (h:string) => h==='/admin' ? path===h : isOn(h);
   return <div className="app appshell">
     <aside className="side" aria-label="القائمة الرئيسية">
-      <Link href="/admin" className="side-logo"><img className="logo" src="/logo-light.png" alt="صيانة بلس"/></Link>
+      <Link href="/admin" className="side-logo"><Logo/></Link>
       <Link href="/tickets/new" className="side-cta"><LuClipboardPlus aria-hidden="true"/>استلام جهاز جديد</Link>
       <div className="side-nav" role="navigation">{side.map(([h,t,Ic]) => <Link key={h} href={h} className={act(h)?'on':''} aria-current={act(h)?'page':undefined}><Ic aria-hidden="true"/>{t}</Link>)}</div>
       <div className="side-foot">

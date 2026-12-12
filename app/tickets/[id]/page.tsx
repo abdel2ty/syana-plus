@@ -1,4 +1,5 @@
 'use client';
+import { quoteMsg, statusMsg } from '@/lib/msgs';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useRef, useState } from 'react';
@@ -43,7 +44,7 @@ export default function Ticket() {
   else if (s==='awaiting_approval') {
     if (q?.status==='approved') { title = 'العميل وافق'; body = B('ابدأ الإصلاح', go('queued','in_progress')); }
     else if (q?.status==='pending') { title = 'مستني رد العميل'; hint = `السعر ${money(q.amount)}`; body = <div className="btns">
-      <button onClick={()=>open(wa(t.customers.phone, `أهلاً ${iso(t.customers.full_name)}، سعر إصلاح ${iso(t.brand+' '+t.model)} هو ${money(q.amount)}. للموافقة أو الرفض:\n${link}`))}>ابعت واتساب</button>
+      <button onClick={()=>open(wa(t.customers.phone, quoteMsg(t.customers.full_name, t.brand+' '+t.model, q.amount, link)))}>ابعت واتساب</button>
       {B('وافق، ابدأ الإصلاح', async()=>{ if (await act(db.rpc('decide_quote',{p_quote:q.id,p_approve:true}))) await go('queued','in_progress')(); },'ghost')}
       {B('رفض', ()=>act(db.rpc('decide_quote',{p_quote:q.id,p_approve:false})),'ghost')}</div>; }
     else { title = 'العميل رفض'; hint = 'اكتب سعر جديد أو الغِ الجهاز.'; body = price; } }
@@ -68,7 +69,7 @@ export default function Ticket() {
         {CANCELABLE.includes(s) && <button className="link danger" onClick={()=> sure ? go('cancelled')() : setSure(true)}>{sure ? 'متأكد؟ اضغط تاني للإلغاء' : 'إلغاء الجهاز'}</button>}</section>
 
       <div className="tk-tools">
-        <button onClick={()=>open(wa(t.customers.phone, `أهلاً ${iso(t.customers.full_name)}، جهازك ${iso(t.brand+' '+t.model)} (إيصال ${num(t)}) حالته: ${AR[s]}\n${link}`))}>إرسال الحالة واتساب</button>
+        <button onClick={()=>open(wa(t.customers.phone, statusMsg(t.customers.full_name, t.brand+' '+t.model, num(t), AR[s], link)))}>إرسال الحالة واتساب</button>
         <button className="ghost" onClick={()=>navigator.clipboard?.writeText(link).then(()=>run(Promise.resolve({data:true})))}>نسخ رابط المتابعة</button>
         <button className="ghost" onClick={()=>print()}>طباعة الإيصال</button></div>
       </div><div className="tk-side">

@@ -9,7 +9,10 @@ import { Loader } from '@/components/ui';
 import { useReveal } from '@/components/useReveal';
 import { useShop } from '@/lib/shop';
 import { GROUPS, groupOf } from '@/lib/stages';
+import dynamic from 'next/dynamic';
 import Mat from '@/components/Mat';
+import Logo from '@/components/Logo';
+import { partMsg, quick, hello } from '@/lib/msgs';
 import Anatomy, { Tip } from '@/components/Anatomy';
 import Queue from '@/components/Queue';
 import Intro from '@/components/Intro';
@@ -24,6 +27,7 @@ const FAULTS: [string, string, string][] = [
   ['مش بيفتح', 'M12 3v9M7 6a8 8 0 1010 0', 'power'],
 ];
 const TABS = [['home','الرئيسية',LuHouse],['queue','الطابور',LuListOrdered],['help','التواصل',LuPhone]] as const;
+const PhoneLab = dynamic(() => import('@/components/PhoneLab'), { ssr: false, loading: () => <div className="pl-card pl-wait" aria-hidden="true"/> });
 const T = ({children}:{children:React.ReactNode}) => <bdi>{children}</bdi>;
 const Icon = ({d}:{d:string}) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} pathLength="1"/></svg>;
 const dirOf = (v:string) => { const m = v.match(/[A-Za-z\u0590-\u08FF]/); return !m || /[\u0590-\u08FF]/.test(m[0]) ? 'rtl' : 'ltr'; };
@@ -39,8 +43,7 @@ export default function Home() {
   const tabsRef = useRef<HTMLDivElement>(null), [ind,setInd] = useState({x:0,w:0}), [scrolled,setScrolled] = useState(false);
   const [miss,setMiss] = useState(''), [leaving,setLeaving] = useState(false);
   const shop = useShop(), [part,setPart] = useState(''), [device,setDevice] = useState('');
-  const dev = device.trim() ? 'جهاز ' + iso(device.trim()) : 'جهازي';
-  const ask = (text:string) => wa(shop.whatsapp, 'السلام عليكم، ' + text);
+  const ask = (text:string) => wa(shop.whatsapp, text);
   const [intro,setIntro] = useState(!entered);
   // The intro stays until the visitor taps, then lifts up and away.
   const enter = () => { if (leaving) return; setLeaving(true); entered = true; setTimeout(() => setIntro(false), 1100); };
@@ -81,7 +84,7 @@ export default function Home() {
   return <div className="site">
     {intro && <Intro leaving={leaving} onEnter={enter}/>}
 
-    <header className={'topbar' + (scrolled ? ' scrolled' : '')}><img className="logo" src="/logo-light.png" alt="صيانة بلس"/><span className="grow"/>
+    <header className={'topbar' + (scrolled ? ' scrolled' : '')}><Logo/><span className="grow"/>
       {install && <button className="install" data-snd onClick={() => { install.prompt(); setInstall(null); }}>تثبيت التطبيق</button>}
       <div className="tabs" ref={tabsRef}><i className="tab-ind" aria-hidden="true" style={{ width: ind.w, transform: `translateX(${ind.x}px)` }}/>{TABS.map(([k,n,Ic]) => <button key={k} aria-current={tab===k} onClick={() => { setTab(k); scrollTo(0,0); }}><Ic aria-hidden="true"/>{n}</button>)}</div></header>
 
@@ -91,11 +94,11 @@ export default function Home() {
       <div className="colA">
         <label className="card devcard c-dev" data-rv><span>نوع جهازك <small>(اختياري، بيتكتب في رسالة الواتساب)</small></span>
           <input value={device} onChange={e => saveDevice(e.target.value)} placeholder="مثال: آيفون 13 أو سامسونج A54" maxLength={40} autoComplete="off" dir={dirOf(device)} enterKeyHint="done"/></label>
-        <div className="o1 c-mat" data-rv><Mat onPick={setPart} active={part} title="اختار الجزء البايظ">
-          {part && <a className="pick" data-snd href={ask('عندي مشكلة في '+part+' '+(device.trim() ? dev : 'في جهازي'))} target="_blank" rel="noreferrer">اسأل عن {part}</a>}</Mat></div>
+        <div className="o1 c-mat" data-rv><PhoneLab ask={ask} device={device} fallback={<Mat onPick={setPart} active={part} title="اختار الجزء البايظ">
+          {part && <a className="pick" data-snd href={ask(partMsg(part, device))} target="_blank" rel="noreferrer">اسأل عن {part}</a>}</Mat>}/></div>
         <div className="card o3 c-tiles" data-rv><h2>نوع العطل</h2><p className="sub">دوس على العطل وشوف إيه اللي بيحصل جوّه جهازك.</p><div className="tiles">
           {FAULTS.map(([n,d,slug]) => <Link key={n} data-snd href={'/fault/'+slug}><span><Icon d={d}/></span>{n}</Link>)}</div></div>
-        <div className="o3 c-anat"><Anatomy ask={ask} dev={dev}/></div>
+        <div className="o3 c-anat"><Anatomy ask={ask} device={device}/></div>
       </div>
       <div className="colB">
         <div className="o2">{track}<Tip/></div>
@@ -111,13 +114,11 @@ export default function Home() {
 
     {tab==='queue' && (!rows ? (!failed && <Loader/>) : <Queue rows={rows} mine={mine} save={save}/>)}
 
-    {tab==='help' && (() => { const ctx = me ? ' (' + iso(me.device) + '، رقم الإيصال ' + num(me) + ')' : '';
-      const Q: [string,string][] = [['عايز أسأل عن جهازي','ممكن أسأل عن '+(me ? 'جهاز '+iso(me.device) : 'جهازي')+'؟'+(me ? ' رقم الإيصال '+num(me) : '')],
-        ['عايز أعرف تكلفة الإصلاح','عايز أعرف تكلفة إصلاح '+dev+ctx],['الجهاز جاهز؟ هستلمه إمتى؟',''+dev+' جاهز للاستلام؟'+ctx]];
+    {tab==='help' && (() => { const Q = quick(me ? me.device : device, me ? num(me) : null);
       return <div className="cpage">
         <div className="c-hero" data-rv><svg className="c-mark" viewBox="0 0 100 100" aria-hidden="true"><path d="M38 6h24a6 6 0 016 6v26h26a6 6 0 016 6v12a6 6 0 01-6 6H68v26a6 6 0 01-6 6H38a6 6 0 01-6-6V62H6a6 6 0 01-6-6V44a6 6 0 016-6h26V12a6 6 0 016-6z"/></svg><div><h1>كلّم {shop.contact_name}</h1><p>بنرد عليك في أقرب وقت.</p></div></div>
-        <a className="wa-cta" data-rv data-snd href={ask('ممكن أسأل عن جهازي؟')} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true"/><span><b>ابدأ محادثة على واتساب</b><small dir="ltr">{shop.whatsapp}</small></span></a>
-        <div className="card quick" data-rv><h2>رسايل جاهزة</h2>{Q.map(([n,t]) => <a key={n} data-snd href={ask(t)} target="_blank" rel="noreferrer">{n}<LuChevronLeft aria-hidden="true"/></a>)}</div>
+        <a className="wa-cta" data-rv data-snd href={ask(hello)} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true"/><span><b>ابدأ محادثة على واتساب</b><small dir="ltr">{shop.whatsapp}</small></span></a>
+        <div className="card quick" data-rv><h2>رسايل جاهزة</h2>{Q.map(q => <a key={q.label} data-snd href={ask(q.text)} target="_blank" rel="noreferrer">{q.label}<LuChevronLeft aria-hidden="true"/></a>)}</div>
         <div className="branch" data-rv><Link href="/admin" prefetch={false} className="hid" tabIndex={-1} aria-hidden="true"><LuStore/></Link><p>لو عايز تفاصيل أكتر عن جهازك، عدّي علينا في الفرع.</p></div></div>; })()}
   </div>;
 }

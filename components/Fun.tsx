@@ -1,4 +1,5 @@
 'use client';
+import { hello } from '@/lib/msgs';
 import { useEffect, useRef, useState } from 'react';
 import { wa } from '@/lib/db';
 import { sound } from '@/lib/fx';
@@ -41,5 +42,5 @@ export default function Fun() {
       <small>مربوط {turns.filter(v=>v===360).length} من 4. اللف عكس الساعة بيفك.</small>
       <div><button onClick={()=>setTip((tip+1)%TIPS.length)}>نصيحة تانية</button><button onClick={()=>{setTurns([0,0,0,0]);setOn(-1);setPos(HOME);}}>من الأول</button></div></div>}
     <div className="dock-bar"><button onClick={()=>setOpen(!open)} aria-expanded={open}>{open?'إغلاق':'العب وانت مستني'}</button><button onClick={shake}>هزّ الموبايل</button>
-      {phone && <a className="chat" href={wa(phone,'السلام عليكم، عندي اسأل عن جهازي')} target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24"><path d="M4 20l1.5-4A8 8 0 1112 20a8 8 0 01-4-1zM9 9c0 3 3 6 6 6"/></svg>كلمنا واتساب</a>}</div></div>;
+      {phone && <a className="chat" href={wa(phone,hello)} target="_blank" rel="noreferrer"><svg viewBox="0 0 24 24"><path d="M4 20l1.5-4A8 8 0 1112 20a8 8 0 01-4-1zM9 9c0 3 3 6 6 6"/></svg>كلمنا واتساب</a>}</div></div>;
 }

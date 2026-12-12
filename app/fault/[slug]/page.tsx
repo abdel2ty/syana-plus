@@ -8,6 +8,7 @@ import FaultArt from '@/components/phone/scenes';
 import { FAULTS } from '@/lib/faults';
 import { useShop } from '@/lib/shop';
 import { wa } from '@/lib/db';
+import { faultMsg } from '@/lib/msgs';
 export default function FaultPage() {
   const { slug } = useParams<{ slug: string }>();
   const f = FAULTS.find(x => x.slug === slug);
@@ -15,7 +16,7 @@ export default function FaultPage() {
   const [dev, setDev] = useState('');
   useEffect(() => { try { setDev(localStorage.getItem('myDevice') || ''); } catch {} }, []);
   if (!f) return <section className="fault"><Link className="home-btn" href="/"><LuHouse aria-hidden="true" />ارجع للرئيسية</Link><h1>العطل ده مش موجود</h1></section>;
-  const href = wa(shop?.whatsapp || '', 'عندي مشكلة في ' + f.title + (dev ? ' ' + dev : ''));
+  const href = wa(shop?.whatsapp || '', faultMsg(f.slug, f.title, dev));
   return <section className="fault">
     <div className="f-head"><h1>{f.title}</h1><p className="lead">{f.lead}</p></div>
     <div className="f-grid"><div className="f-art">
