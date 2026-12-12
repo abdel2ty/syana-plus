@@ -59,7 +59,7 @@ export const BatteryLayer = () => <g>
   <path d="M80 262H128M80 272H128M80 282H128" stroke={C.soft} strokeWidth="1.4" strokeLinecap="round" />
   {[[14, 14], [136, 14], [14, 296], [136, 296], [14, 156], [136, 156]].map(([x, y]) => <Screw key={x + '-' + y} x={x} y={y} />)}</g>;
 
-export const MainBoard = ({ hot, labels = true }: { hot?: string; labels?: boolean }) => {
+export const MainBoard = ({ hot, labels = false }: { hot?: string; labels?: boolean }) => {
   const L = (t: string) => (labels ? t : undefined);
   return <g>
   <rect x="8" y="6" width="136" height="120" rx="10" fill="url(#pa-board)" stroke={C.soft} strokeWidth=".8" />

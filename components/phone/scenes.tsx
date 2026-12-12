@@ -43,7 +43,7 @@ const SCENES: Record<string, () => React.ReactElement> = {
     {[3, 4, 9].map(i => <g key={i}><rect x={84 + i * 16.4} y="112" width="9" height="6" rx="1.4" fill="#06202f" /><circle cx={88.5 + i * 16.4} cy="115" r="5" fill="none" stroke="#55b7e8" strokeWidth="1" strokeDasharray="1.5 1.5" /></g>)}
     <Lint x={200} y={118} /><Lint x={246} y={130} />
     <path d="M180 174V196H150" fill="none" stroke={C.soft} strokeWidth="3" /><path d="M220 174V210" stroke={C.soft} strokeWidth="3" />
-    <Chip x={100} y={196} w={64} h={40} label="CHG" fs={10} can /><Chip x={190} y={210} w={50} h={26} label="PMIC" fs={9} />
+    <Chip x={100} y={196} w={64} h={40} label="شحن" fs={10} can /><Chip x={190} y={210} w={50} h={26} label="طاقة" fs={9} />
     <path d="M250 236H300" stroke="#fff" strokeWidth="1.6" strokeDasharray="4 4" /><path d="M296 232l6 4-6 4" fill="none" stroke="#fff" strokeWidth="1.6" />
     <Pin n={1} x={226} y={60} tx={232} ty={118} /><Pin n={2} x={96} y={60} tx={116} ty={116} /><Pin n={3} x={84} y={262} tx={120} ty={238} />
     <Tag x={180} y={262} t="كهربا الشحن" a="middle" />

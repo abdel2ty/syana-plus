@@ -39,7 +39,7 @@ export default function PhoneLab({ ask, device, fallback }: { ask: Ask; device: 
   return <>
     <button ref={box} type="button" className="pl-card" onClick={openLab} aria-label="افتح الموبايل ثري دي وشوف كل جزء جواه">
       <canvas ref={cvs} className="pl-canvas" aria-hidden="true" />
-      <span className="pl-badge">3D</span>
+      
       <span className="pl-hint"><LuHand aria-hidden="true" />دوس على الموبايل وشوف جواه</span>
     </button>
     {open && createPortal(<Widget ask={ask} device={device} origin={origin} onClose={() => setOpen(false)} />, document.body)}

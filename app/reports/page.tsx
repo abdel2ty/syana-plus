@@ -21,7 +21,7 @@ export default function Reports() {
     const rows = [['الإيصال','الجهاز','التاريخ','الإيراد','التكلفة','الربح','نصيبي','المحل'], ...list.map((x:any)=>[x.repair_tickets.ref, x.repair_tickets.brand+' '+x.repair_tickets.model, cairoDay(x.finalized_at), x.revenue, x.direct_cost, x.profit, x.technician_share, x.shop_share])];
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff'+rows.map(r=>r.map(safe).join(',')).join('\n')],{type:'text/csv'})); a.download = `report-${from}-${to}.csv`; a.click(); };
   return <div className="rpt cq"><h1>التقارير والحسابات</h1>
-    <section><form className="rpt-filter" onSubmit={e=>e.preventDefault()}><label>من<input type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label><label>إلى<input type="date" value={to} onChange={e=>setTo(e.target.value)}/></label><button type="button" onClick={csv}>تصدير Excel (CSV)</button></form></section>
+    <section><form className="rpt-filter" onSubmit={e=>e.preventDefault()}><label>من<input type="date" value={from} onChange={e=>setFrom(e.target.value)}/></label><label>إلى<input type="date" value={to} onChange={e=>setTo(e.target.value)}/></label><button type="button" onClick={csv}>تحميل كشف الحسابات</button></form></section>
     <div className="grid">{stats.map(([n,v]:any) => <section key={n}>{n}<h2><bdi>{money(v)}</bdi></h2></section>)}<section>أجهزة مفوترة<h2>{list.length}</h2></section></div>
     <div className="panels"><section className="panel span2"><h3>الإيراد والربح في الفترة</h3><Legend series={MONEY}/>
       <TrendChart data={bucket(list, (x:any)=>cairoDay(x.finalized_at), [(x:any)=>Number(x.revenue),(x:any)=>Number(x.profit)], from, to)} series={MONEY} unit="ج.م"/></section>
