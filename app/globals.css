@@ -1177,18 +1177,39 @@ section.tk2{background:none;border:0;box-shadow:none;border-radius:0}
 .site:not(.appshell) .page{padding-top:12px}
 .site:not(.appshell) .page:not(.one){padding-top:8px}
 
-/* === Every screen looks like the phone: one 430px column, plain white around it === */
-:root{--col:430px;--side:max(0px,calc((100vw - 430px) / 2));--gut:16px}
-html{background:#fff}
-body{width:100%;max-width:var(--col);margin-inline:auto!important;min-height:100dvh}
-.tabs{inset-inline:calc(var(--side) + var(--gut))!important;width:auto!important;max-width:none!important;margin-inline:0!important}
-.intro,.opening,.pl-modal,.abar,.dock,.tabbar,nav{inset-inline:var(--side)!important}
-.tabbar{transform:none;width:auto}
-.sheet{padding-inline:var(--side)}
-.toast{inset-inline-start:calc(var(--side) + var(--gut));max-width:calc(min(100vw,430px) - 32px)}
-
+/* === Phones: unchanged look === */
+:root{--col:100vw;--side:0px;--gut:16px}
+@media(max-width:767px){
+.tabs{inset-inline:var(--gut)!important;width:auto!important;max-width:none!important;margin-inline:0!important}
+}
 /* === One edge padding everywhere (customer and admin) === */
 .topbar,.dec,.appshell main,main:not(.site-main){padding-inline:var(--gut)!important}
 main:has(.auth){padding-inline:0!important}
 .site :is(.page,.qx,.cpage,.ba,.queue),.fault,.tk2{padding-inline:var(--gut)!important;margin-inline:auto}
 main:not(.site-main) :is(.page,.qx,.cpage,.ba,.queue,.fault,.tk2),:is(.page,.qx,.cpage,.ba,.queue) :is(.page,.qx,.cpage,.ba,.queue){padding-inline:0!important}
+
+/* === Tablets and desktops: same design, laid out in columns === */
+@media(min-width:768px){
+:root{--gut:28px;--wrap:1120px}
+.tabs{inset-inline:0!important;margin-inline:auto!important;width:min(560px,calc(100% - 32px))!important;max-width:none!important}
+.topbar{width:100%!important;max-width:var(--wrap)!important;margin-inline:auto!important}
+.appshell main,.site :is(.page,.qx,.cpage,.ba),.dec{width:100%;max-width:var(--wrap)!important;margin-inline:auto!important}
+.fault,.tk2{max-width:760px!important;margin-inline:auto}
+.toast{max-width:420px}
+.sheet>*{width:min(560px,100%)}
+.pl-modal{padding-inline:max(0px,calc((100% - 720px)/2))}
+.site .cpage{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.cpage>.phero{grid-column:1/-1}
+.appshell .kpis,.appshell .todo,.appshell .grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.appshell .panels{grid-template-columns:repeat(2,minmax(0,1fr))}
+.appshell .panels .span2{grid-column:1/-1}
+.appshell .open-list,.appshell .set-grid,.appshell .fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.appshell .set-grid{align-items:start}
+.ba-list{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(min-width:960px){
+.site .page:not(.one){display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;align-items:start}
+.site .page:not(.one)>:is(.colA,.colB){display:grid;gap:14px;align-content:start;min-width:0}
+.qx-grid{grid-template-columns:340px minmax(0,1fr);align-items:start}
+.appshell .tk-cols{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start}
+}
