@@ -811,3 +811,22 @@ button:active,.btn:active,.pick:active,.wa-cta:active,.tiles a:active{transform:
   .pl-parts{flex-wrap:wrap;overflow:visible}
   .pl-card{aspect-ratio:16/10}
 }
+
+/* 3D lab: focused part view keeps the phone visible and always offers a way back */
+.pl-stage{min-height:46dvh}
+.pl-panel.focus{max-height:42dvh;overflow:hidden;grid-template-rows:auto minmax(0,1fr)}
+.pl-nav{display:flex;align-items:center;gap:8px}
+.pl-nav small{color:var(--mute);font-weight:600}
+.pl-back{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;margin:0;border-radius:999px;border:2px solid var(--accent);background:#fff;color:var(--deep);font-weight:700;font-size:14px;cursor:pointer}
+.pl-back svg{width:18px;height:18px}
+.pl-step{display:grid;place-items:center;width:40px;height:40px;min-height:0;padding:0;margin:0;border-radius:50%;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer}
+.pl-step svg{width:18px;height:18px}
+.pl-scroll{overflow-y:auto;min-height:0}
+.pl-card2 h4{margin:12px 0 2px;font-size:13px;color:var(--deep)}
+.pl-card2 ol{margin:2px 0 0;padding-inline-start:22px;line-height:1.9;color:var(--ink)}
+@media(min-width:900px){.pl-panel.focus{max-height:none;overflow:hidden}.pl-stage{min-height:0}}
+
+/* app-wide page change: the new page opens as a circle from the tap point */
+::view-transition-old(root){animation:none}
+::view-transition-new(root){animation:vtReveal .55s cubic-bezier(.2,.7,.2,1) both}
+@keyframes vtReveal{from{clip-path:circle(0 at var(--vx,50%) var(--vy,50%))}to{clip-path:circle(150vmax at var(--vx,50%) var(--vy,50%))}}

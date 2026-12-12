@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { LuLayoutDashboard, LuWrench, LuClipboardPlus, LuPackage, LuUsers, LuSlidersHorizontal, LuChartColumn, LuVolume2, LuVolumeX, LuLogOut, LuEllipsis, LuHouse } from 'react-icons/lu';
 import { db } from '@/lib/db';
 import { sound } from '@/lib/fx';
@@ -24,6 +24,22 @@ export default function Shell({children}:{children:React.ReactNode}) {
     const tap = (e:any) => { const el = e.target.closest('[data-snd],form button:not([type=button])'); if (el) sound(el.dataset.snd || 'tap'); };
     addEventListener('click', tap); return () => removeEventListener('click', tap); }, []);
   useEffect(() => { if (!open) db.auth.getSession().then(({data}) => data.session ? setOk(true) : router.replace('/login')); }, [path]);
+  const pend = useRef<(() => void) | null>(null);
+  useEffect(() => { pend.current?.(); pend.current = null; }, [path]);
+  useEffect(() => {
+    // Internal links open the next page as a circle growing from the tap point (where the browser supports view transitions).
+    const go = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+      const a = (e.target as Element).closest?.('a[href]') as HTMLAnchorElement | null;
+      const svt = (document as any).startViewTransition;
+      if (!a || a.target || a.hasAttribute('download') || !svt || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const u = new URL(a.href); if (u.origin !== location.origin || (u.pathname === location.pathname && u.search === location.search)) return;
+      e.preventDefault(); e.stopPropagation(); if (a.dataset.snd !== undefined) sound((a.dataset.snd as any) || 'tap');
+      const s = document.documentElement.style; s.setProperty('--vx', e.clientX + 'px'); s.setProperty('--vy', e.clientY + 'px');
+      svt.call(document, () => new Promise<void>(res => { pend.current = res; router.push(u.pathname + u.search + u.hash); setTimeout(res, 900); }));
+    };
+    document.addEventListener('click', go, true); return () => document.removeEventListener('click', go, true);
+  }, [router]);
   if (splash && path !== '/') return <Loader/>;
   if (open) return <main key={path} className={path==='/' ? 'site-main' : undefined}>{children}{path==='/track' && <Contact/>}</main>;
   if (!ok) return <Loader/>;

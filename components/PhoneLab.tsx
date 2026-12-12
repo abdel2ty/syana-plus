@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { createPortal } from 'react-dom';
 import { useEffect, useRef, useState } from 'react';
 import { FaWhatsapp } from 'react-icons/fa6';
-import { LuX, LuRotateCw, LuRefreshCw, LuPlay, LuPause, LuEye, LuEyeOff, LuHand, LuChevronLeft } from 'react-icons/lu';
+import { LuX, LuRotateCw, LuRefreshCw, LuPlay, LuPause, LuEye, LuEyeOff, LuHand, LuChevronLeft, LuChevronRight } from 'react-icons/lu';
 import { PhoneScene, hasWebGL, FIRST_EXPLODE } from './phone3d/scene';
 import { PARTS, LAYERS } from './phone3d/model';
 import { INFO } from './phone3d/info';
@@ -75,7 +75,7 @@ function Widget({ ask, device, origin, onClose }: { ask: Ask; device: string; or
 
   const close = () => { if (closing) return; setClosing(true); sc.current ? sc.current.close() : onClose(); };
   const toggleLayer = (i: number) => setLayers(l => { const n = l.slice(); n[i] = !n[i]; sc.current?.setLayer(i, n[i]); return n; });
-  const part = PARTS.find(p => p.id === sel), info = sel ? INFO[sel] : null;
+  const part = PARTS.find(p => p.id === sel), info = sel ? INFO[sel] : null, idx = PARTS.findIndex(p => p.id === sel);
 
   return <div className={'pl-modal' + (out ? ' out' : '') + (closing ? ' closing' : '')} style={{ ['--ox' as any]: origin.x, ['--oy' as any]: origin.y }} role="dialog" aria-modal="true" aria-label="الموبايل من جوه">
     <div className="pl-stage">
@@ -90,21 +90,32 @@ function Widget({ ask, device, origin, onClose }: { ask: Ask; device: string; or
       {tip && <p className="pl-tip">لُفّه بصباعك. قرّب بإصبعين. دوس على أي نقطة بيضا.</p>}
     </div>
 
-    <div className="pl-panel">
-      <label className="pl-row"><span>فكّ الجهاز</span>
-        <input type="range" min="0" max="1" step="0.01" value={ex} onChange={e => setEx(Number(e.target.value))} aria-label="فكّ الجهاز" />
-        <small>{ex < 0.05 ? 'مركّب' : ex > 0.95 ? 'مفكوك' : Math.round(ex * 100) + '٪'}</small></label>
-      <div className="pl-chips" role="group" aria-label="طبقات الجهاز">{LAYERS.map((n, i) => <button key={n} type="button" className="pl-chip pl-lay" aria-pressed={layers[i]} onClick={() => toggleLayer(i)}>
-        {layers[i] ? <LuEye aria-hidden="true" /> : <LuEyeOff aria-hidden="true" />}{n}</button>)}</div>
-      <div className="pl-chips pl-parts" role="group" aria-label="أجزاء الجهاز">{PARTS.map(p => <button key={p.id} type="button" className="pl-chip" aria-pressed={sel === p.id} onClick={() => setSel(sel === p.id ? null : p.id)}>{p.name}</button>)}</div>
-      <div className="pl-info" aria-live="polite">
-        {part && info ? <div key={sel} className="pl-card2">
-          <h3>{part.name}</h3><p>{info.what}</p><small>أعطال شائعة: {info.faults}</small>
+    <div className={'pl-panel' + (part ? ' focus' : '')}>
+      {part && info ? <>
+        <div className="pl-nav">
+          <button type="button" className="pl-back" onClick={() => setSel(null)}><LuChevronRight aria-hidden="true" />كل الأجزاء</button>
+          <span className="grow" /><small>{idx + 1} من {PARTS.length}</small>
+          <button type="button" className="pl-step" onClick={() => setSel(PARTS[(idx + 1) % PARTS.length].id)} aria-label="الجزء اللي بعده"><LuChevronRight aria-hidden="true" /></button>
+          <button type="button" className="pl-step" onClick={() => setSel(PARTS[(idx + PARTS.length - 1) % PARTS.length].id)} aria-label="الجزء اللي قبله"><LuChevronLeft aria-hidden="true" /></button>
+        </div>
+        <div key={sel} className="pl-card2 pl-scroll" aria-live="polite">
+          <h3>{part.name}</h3><p>{info.what}</p>
+          <h4>أعطال شائعة</h4><p>{info.faults}</p>
+          <h4>هنعمل إيه في الورشة؟</h4><ol>{info.how.map(x => <li key={x}>{x}</li>)}</ol>
+          <h4>نصيحة</h4><p>{info.tip}</p>
           <div className="pl-acts"><a className="pl-ask" data-snd href={ask(partMsg(part.name, device))} target="_blank" rel="noreferrer"><FaWhatsapp aria-hidden="true" />اسأل عن {part.name}</a>
             {info.fault && <Link className="pl-more" href={'/fault/' + info.fault}>شوف العطل بالتفصيل<LuChevronLeft aria-hidden="true" /></Link>}</div>
-        </div> : <div className="pl-card2 pl-help"><h3>إزاي تستخدمه؟</h3>
-          <ul><li>لُفّ الموبايل بصباعك 360 درجة وشوفه من كل ناحية.</li><li>اسحب شريط «فكّ الجهاز» عشان الطبقات تتفرد.</li><li>دوس على أي نقطة بيضا أو على اسم جزء عشان تعرف بيعمل إيه.</li></ul></div>}
-      </div>
+        </div>
+      </> : <>
+        <label className="pl-row"><span>فكّ الجهاز</span>
+          <input type="range" min="0" max="1" step="0.01" value={ex} onChange={e => setEx(Number(e.target.value))} aria-label="فكّ الجهاز" />
+          <small>{ex < 0.05 ? 'مركّب' : ex > 0.95 ? 'مفكوك' : Math.round(ex * 100) + '٪'}</small></label>
+        <div className="pl-chips" role="group" aria-label="طبقات الجهاز">{LAYERS.map((n, i) => <button key={n} type="button" className="pl-chip pl-lay" aria-pressed={layers[i]} onClick={() => toggleLayer(i)}>
+          {layers[i] ? <LuEye aria-hidden="true" /> : <LuEyeOff aria-hidden="true" />}{n}</button>)}</div>
+        <div className="pl-chips pl-parts" role="group" aria-label="أجزاء الجهاز">{PARTS.map(p => <button key={p.id} type="button" className="pl-chip" aria-pressed={false} onClick={() => setSel(p.id)}>{p.name}</button>)}</div>
+        <div className="pl-card2 pl-help"><h3>إزاي تستخدمه؟</h3>
+          <ul><li>لُفّ الموبايل بصباعك 360 درجة وشوفه من كل ناحية.</li><li>اسحب شريط «فكّ الجهاز» عشان الطبقات تتفرد.</li><li>دوس على أي نقطة بيضا أو على اسم جزء عشان تعرف بيعمل إيه.</li></ul></div>
+      </>}
     </div>
   </div>;
 }
